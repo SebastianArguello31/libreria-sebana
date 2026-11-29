@@ -28,4 +28,8 @@ export class LibroService {
   darDeBaja(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
+
+  cambiarEstado(id: number, activo: boolean): Observable<Libro> {
+    return this.http.patch<Libro>(`${this.url}/${id}/estado`, { activo });
+  }
 }

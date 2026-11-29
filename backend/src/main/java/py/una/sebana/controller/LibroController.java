@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import py.una.sebana.dto.LibroEstadoRequest;
 import py.una.sebana.dto.LibroRequest;
 import py.una.sebana.dto.LibroResponse;
 import py.una.sebana.service.LibroService;
@@ -46,6 +47,14 @@ public class LibroController {
             @Valid @RequestBody LibroRequest request
     ) {
         return libroService.actualizar(id, request);
+    }
+
+    @PatchMapping("/{id}/estado")
+    public LibroResponse cambiarEstado(
+            @PathVariable Integer id,
+            @Valid @RequestBody LibroEstadoRequest request
+    ) {
+        return libroService.cambiarEstado(id, request.activo());
     }
 
     @DeleteMapping("/{id}")

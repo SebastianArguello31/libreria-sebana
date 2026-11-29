@@ -10,11 +10,14 @@ import py.una.sebana.dto.LoginRequest;
 import py.una.sebana.dto.LoginResponse;
 import py.una.sebana.dto.UsuarioResponse;
 import py.una.sebana.dto.PasswordCambiarRequest;
+import py.una.sebana.dto.RegistroRequest;
+import py.una.sebana.dto.UsuarioCrearRequest;
 import py.una.sebana.exception.RecursoNoEncontradoException;
 import py.una.sebana.exception.CampoInvalidoException;
 import py.una.sebana.repository.UsuarioRepository;
 import py.una.sebana.security.TokenService;
 import py.una.sebana.entity.Usuario;
+import py.una.sebana.entity.Rol;
 
 @Service
 public class AuthService {
@@ -22,21 +25,29 @@ public class AuthService {
     private final TokenService tokenService;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UsuarioService usuarioService;
 
-    public AuthService(AuthenticationManager authenticationManager, TokenService tokenService, UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(AuthenticationManager authenticationManager, TokenService tokenService,
+                       UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+                       UsuarioService usuarioService) {
         this.authenticationManager = authenticationManager;
         this.tokenService = tokenService;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.usuarioService = usuarioService;
     }
 
-    @Transactional(readOnly = true)
-    public LoginResponse login(LoginRequest request) {
-        Authentication auth = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password()));
-        TokenService.TokenGenerado token = tokenService.generar(auth);
-        UsuarioResponse usuario = buscarPorEmail(auth.getName());
+    @Transactional
+    public LoginResponse registrar(RegistroRequest request) {
+        UsuarioCrearRequest alta = new UsuarioCrearRequest(
+                request.email(),
+                request.nombreCompleto(),
+                request.password(),
+                Rol.USUARIO
+        );
+        usuarioService.crear(alta);
 
-        return new LoginResponse(token.token(), "Bearer", token.expiraEn(), usuario);
+        return login(new LoginRequest(request.email(), request.password()));
     }
 
     @Transactional(readOnly = true)

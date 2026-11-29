@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.http.HttpStatus;
+import py.una.sebana.dto.RegistroRequest;
 import py.una.sebana.dto.ErrorResponse;
 import py.una.sebana.dto.LoginRequest;
 import py.una.sebana.dto.LoginResponse;
@@ -46,6 +48,21 @@ public class AuthController {
     })
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/registro")
+    @SecurityRequirements
+    @Operation(summary = "Registrarse",
+            description = "Crea una cuenta con rol USUARIO e inicia sesión automáticamente. Devuelve un JWT igual que el login.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Cuenta creada y sesión iniciada"),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Ya existe un usuario con ese email",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<LoginResponse> registrar(@Valid @RequestBody RegistroRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.registrar(request));
     }
 
     @GetMapping("/me")

@@ -9,6 +9,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
   },
   {
+    path: 'registro',
+    title: 'Crear cuenta | Biblioteca Sebana',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/registro/registro').then((m) => m.Registro),
+  },
+  {
     path: '',
     loadComponent: () => import('./layout/layout').then((m) => m.Layout),
     children: [

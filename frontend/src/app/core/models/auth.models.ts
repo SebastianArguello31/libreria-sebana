@@ -5,6 +5,12 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegistroRequest {
+  email: string;
+  nombreCompleto: string;
+  password: string;
+}
+
 export interface Usuario {
   id: number;
   email: string;

@@ -17,6 +17,7 @@
       <span>{{ cuenta.nombreCompleto }}</span>
       <button type="button" class="secundario" (click)="salir()">Salir</button>
     } @else {
+      <a class="boton-registro" routerLink="/registro">Crear cuenta</a>
       <a class="boton-login" routerLink="/login" [queryParams]="{ returnUrl: '/' }">
         Iniciar sesión
       </a>

@@ -51,6 +51,15 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        Authentication auth = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password()));
+        TokenService.TokenGenerado token = tokenService.generar(auth);
+        UsuarioResponse usuario = buscarPorEmail(auth.getName());
+
+        return new LoginResponse(token.token(), "Bearer", token.expiraEn(), usuario);
+    }
+
+    @Transactional(readOnly = true)
     public UsuarioResponse buscarPorEmail(String email) {
         return usuarioRepository.findByEmail(email)
                 .map(UsuarioResponse::from)

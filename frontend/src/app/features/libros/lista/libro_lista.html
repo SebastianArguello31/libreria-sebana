@@ -92,16 +92,14 @@
               <a class="accion" [routerLink]="['/admin/libros', libro.id]">
                 Editar
               </a>
-
-              @if (libro.activo) {
-                <button
-                  type="button"
-                  class="accion peligro"
-                  [disabled]="procesando() === libro.id"
-                  (click)="darDeBaja(libro)">
-                  Dar de baja
-                </button>
-              }
+              <button
+                type="button"
+                class="accion"
+                [class.peligro]="libro.activo"
+                [disabled]="procesando() !== null"
+                (click)="cambiarEstado(libro)">
+                {{ libro.activo ? 'Dar de baja' : 'Activar' }}
+              </button>
             </td>
           </tr>
         } @empty {

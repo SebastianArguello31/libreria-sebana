@@ -69,15 +69,25 @@ public class LibroService {
 
     @Transactional
     public void darDeBaja(Integer id) {
-        Libro libro = buscarLibro(id);
-        libro.setActivo(false);
-        libroRepository.save(libro);
+        cambiarEstado(id, false);
+    }
+
+    @Transactional
+    public LibroResponse cambiarEstado(Integer id, boolean activo) {
+        Libro libro = libroRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No se encontró el libro con ID " + id
+                ));
+
+        libro.setActivo(activo);
+        return LibroResponse.from(libro);
     }
 
     private Libro buscarLibro(Integer id) {
         return libroRepository.findById(id)
-                .orElseThrow(() ->
-                        new RecursoNoEncontradoException("No se encontró el libro con ID " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No se encontró el libro con ID " + id
+                ));
     }
 
     private void validarIsbnDisponible(String isbn, Integer idActual) {

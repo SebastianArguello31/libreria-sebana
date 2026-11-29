@@ -72,22 +72,25 @@ export class LibrosLista {
       .toUpperCase();
   }
 
-  darDeBaja(libro: Libro): void {
-    if (!libro.activo || !confirm(`¿Dar de baja "${libro.titulo}"?`)) {
-      return;
-    }
+  cambiarEstado(libro: Libro): void {
+    if (this.procesando() !== null) return;
+
+    const activo = !libro.activo;
+    const accion = activo ? 'Activar' : 'Dar de baja';
+
+    if (!confirm(`¿${accion} "${libro.titulo}"?`)) return;
 
     this.procesando.set(libro.id);
     this.error.set(null);
     this.aviso.set(null);
 
     this.servicio
-      .darDeBaja(libro.id)
+      .cambiarEstado(libro.id, activo)
       .pipe(finalize(() => this.procesando.set(null)))
       .subscribe({
         next: () => {
-          this.aviso.set(`"${libro.titulo}" fue dado de baja.`);
           this.recargar();
+          this.aviso.set(`"${libro.titulo}" ${activo ? 'fue activado' : 'fue dado de baja'}.`);
         },
         error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
       });

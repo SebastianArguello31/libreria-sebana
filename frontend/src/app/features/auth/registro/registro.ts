@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { erroresDeCampos, mensajeDeError } from '../../../core/utils/errores';
+import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type Campo = 'email' | 'nombreCompleto' | 'password' | 'passwordRepetida';
 
@@ -77,12 +78,9 @@ export class Registro {
 
   errorDe(campo: Campo): string | null {
     const control = this.form.controls[campo];
-    if (control.touched && control.errors) {
-      if (control.hasError('required')) return 'Este campo es obligatorio.';
-      if (control.hasError('email')) return 'El email no tiene un formato válido.';
-      if (control.hasError('minlength')) return `Mínimo ${control.getError('minlength').requiredLength} caracteres.`;
-      if (control.hasError('maxlength')) return `Máximo ${control.getError('maxlength').requiredLength} caracteres.`;
-    }
+    const local = mensajeDeValidacion(control);
+    if (local) return local;
+
     if (campo === 'passwordRepetida' && control.touched && this.form.hasError('noCoinciden')) {
       return 'Las contraseñas no coinciden.';
     }

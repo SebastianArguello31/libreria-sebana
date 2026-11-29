@@ -9,6 +9,7 @@ import { Rol, Usuario } from '../../../core/models/auth.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { erroresDeCampos, mensajeDeError } from '../../../core/utils/errores';
+import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type Campo = 'email' | 'nombreCompleto' | 'rol' | 'password';
 
@@ -113,13 +114,6 @@ export class UsuarioForm implements OnInit {
   }
 
   errorDe(campo: Campo): string | null {
-    const control = this.form.controls[campo];
-    if (control.touched && control.errors) {
-      if (control.hasError('required')) return 'Este campo es obligatorio.';
-      if (control.hasError('email')) return 'El email no tiene un formato válido.';
-      if (control.hasError('minlength')) return `Mínimo ${control.getError('minlength').requiredLength} caracteres.`;
-      if (control.hasError('maxlength')) return `Máximo ${control.getError('maxlength').requiredLength} caracteres.`;
-    }
-    return this.erroresServidor()[campo] ?? null;
+    return mensajeDeValidacion(this.form.controls[campo]) ?? this.erroresServidor()[campo] ?? null;
   }
 }

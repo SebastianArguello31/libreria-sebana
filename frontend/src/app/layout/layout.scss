@@ -73,3 +73,22 @@ nav {
     outline-offset: 3px;
   }
 }
+
+.boton-registro {
+  display: inline-block;
+  padding: calc(0.5rem - 1px) calc(0.9rem - 1px);
+  border: 1px solid var(--verde);
+  border-radius: 8px;
+  color: var(--verde);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: color-mix(in srgb, var(--verde) 8%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 3px;
+  }
+}

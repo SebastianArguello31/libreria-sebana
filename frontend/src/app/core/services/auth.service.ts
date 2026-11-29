@@ -1,9 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginRequest, LoginResponse, Rol, Usuario } from '../models/auth.models';
+import { LoginRequest, LoginResponse, RegistroRequest, Rol, Usuario } from '../models/auth.models';
 import { PasswordCambiar } from '../models/usuario.models';
 
 interface Sesion {
@@ -26,10 +26,15 @@ export class AuthService {
   readonly esAdmin = computed(() => this.usuario()?.rol === 'ADMIN');
 
   login(credenciales: LoginRequest): Observable<Usuario> {
-    return this.http.post<LoginResponse>(`${this.url}/login`, credenciales).pipe(
-      tap((res) => this.guardarSesion({ token: res.token, expiraEn: res.expiraEn, usuario: res.usuario })),
-      map((res) => res.usuario),
-    );
+    return this.http
+      .post<LoginResponse>(`${this.url}/login`, credenciales)
+      .pipe(map((res) => this.iniciarSesion(res)));
+  }
+
+  registrar(datos: RegistroRequest): Observable<Usuario> {
+    return this.http
+      .post<LoginResponse>(`${this.url}/registro`, datos)
+      .pipe(map((res) => this.iniciarSesion(res)));
   }
 
   logout(): void {
@@ -60,6 +65,11 @@ export class AuthService {
   private guardarSesion(sesion: Sesion): void {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(sesion));
     this.sesion.set(sesion);
+  }
+
+  private iniciarSesion(res: LoginResponse): Usuario {
+    this.guardarSesion({ token: res.token, expiraEn: res.expiraEn, usuario: res.usuario });
+    return res.usuario;
   }
 
   private leerSesionGuardada(): Sesion | null {

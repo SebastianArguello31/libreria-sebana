@@ -9,11 +9,6 @@
       <a routerLink="/admin/libros" routerLinkActive="activo">Libros</a>
     } @else if (usuario()?.rol === 'USUARIO') {
       <a routerLink="/mis-prestamos" routerLinkActive="activo">Mis préstamos</a>
-    } @else {
-      <a class="boton-registro" routerLink="/registro">Crear cuenta</a>
-      <a class="boton-login" routerLink="/login" [queryParams]="{ returnUrl: '/' }">
-        Iniciar sesión
-      </a>
     }
   </nav>
 
@@ -22,6 +17,7 @@
       <span>{{ cuenta.nombreCompleto }}</span>
       <button type="button" class="secundario" (click)="salir()">Salir</button>
     } @else {
+      <a class="boton-registro" routerLink="/registro">Crear cuenta</a>
       <a class="boton-login" routerLink="/login" [queryParams]="{ returnUrl: '/' }">
         Iniciar sesión
       </a>

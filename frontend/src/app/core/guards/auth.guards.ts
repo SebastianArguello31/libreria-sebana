@@ -3,16 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { Rol } from '../models/auth.models';
 
-export const authGuard: CanActivateFn = (_route, state) => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-
-  if (auth.estaAutenticado()) {
-    return true;
-  }
-  return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
-};
-
+// Solo para visitantes: si ya hay sesión, vuelve al catálogo.
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
@@ -20,13 +11,14 @@ export const guestGuard: CanActivateFn = () => {
   return auth.estaAutenticado() ? router.createUrlTree(['/']) : true;
 };
 
+// Exige sesión y alguno de los roles indicados. Sin sesión, manda al login y vuelve después.
 export const rolGuard = (...roles: Rol[]): CanActivateFn => {
-  return () => {
+  return (_route, state) => {
     const auth = inject(AuthService);
     const router = inject(Router);
 
     if (!auth.estaAutenticado()) {
-      return router.createUrlTree(['/login']);
+      return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
     }
 
     return auth.tieneRol(...roles) ? true : router.createUrlTree(['/']);

@@ -1,92 +1,70 @@
 <section>
   <header class="encabezado">
-    <h1>Explorá el catálogo</h1>
+    <div>
+      <h1>Explorá el catálogo</h1>
+      <p class="subtitulo">Elegí un libro para ver sus datos y solicitar un préstamo.</p>
+    </div>
   </header>
 
   <div class="buscador">
-    <label for="buscarLibro">Buscar libros</label>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+    </svg>
     <input
-      id="buscarLibro"
       type="search"
-      placeholder="Título, autor o ISBN"
+      placeholder="Buscar por título, autor o ISBN"
+      aria-label="Buscar libros"
       [value]="busqueda()"
       (input)="busqueda.set($any($event.target).value)"
     />
   </div>
 
-  @if (aviso()) {
-    <p class="alerta exito" role="status">{{ aviso() }}</p>
-  }
-
-  @if (error()) {
-    <p class="alerta" role="alert">{{ error() }}</p>
+  @if (error(); as mensaje) {
+    <p class="alerta" role="alert">{{ mensaje }}</p>
   }
 
   @if (cargando()) {
-    <p class="cargando-texto">Cargando catálogo…</p>
+    <div class="catalogo" aria-hidden="true">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="libro esqueleto"></div>
+      }
+    </div>
+    <span class="sr-only" role="status">Cargando catálogo…</span>
   } @else if (libros().length === 0) {
     @if (!error()) {
-      <p>No hay libros publicados en el catálogo.</p>
+      <div class="panel vacio"><strong>Todavía no hay libros en el catálogo.</strong></div>
     }
   } @else if (librosVisibles().length === 0) {
-    <p>No encontramos libros con esa búsqueda.</p>
+    <div class="panel vacio">
+      <strong>No encontramos libros con esa búsqueda.</strong>
+      <span>Probá con otro título, autor o ISBN.</span>
+    </div>
   } @else {
     <section class="catalogo" aria-label="Libros del catálogo">
       @for (libro of librosVisibles(); track libro.id) {
-        <article class="libro">
-          <div>
+        <a class="libro" [routerLink]="['/libros', libro.id]">
+
+          <div class="datos">
             <h2>{{ libro.titulo }}</h2>
             <p class="autor">{{ libro.autor }}</p>
+            @if (libro.editorial || libro.anioPublicacion) {
+              <p class="publicacion">
+                {{ libro.editorial }}
+                @if (libro.editorial && libro.anioPublicacion) { · }
+                {{ libro.anioPublicacion }}
+              </p>
+            }
           </div>
 
-          <p class="disponibilidad" [class.sin-stock]="libro.stock <= 0">
-            @if (libro.stock === 1) {
-              1 ejemplar disponible
-            } @else if (libro.stock > 1) {
-              {{ libro.stock }} ejemplares disponibles
+          <span class="insignia" [class.disponible]="libro.stock > 0" [class.sin-stock]="libro.stock <= 0">
+            @if (libro.stock > 0) {
+              {{ libro.stock }} {{ libro.stock === 1 ? 'disponible' : 'disponibles' }}
             } @else {
-              Sin ejemplares disponibles
+              Sin ejemplares
             }
-          </p>
-
-          @if (libroSeleccionadoId() === libro.id && libro.stock > 0) {
-            <form class="duracion" [formGroup]="form" (ngSubmit)="solicitar(libro)">
-              <label [for]="'duracion-' + libro.id">Duración del préstamo</label>
-              <input
-                [id]="'duracion-' + libro.id"
-                type="number"
-                min="7"
-                max="30"
-                formControlName="duracionDias"
-              />
-              <small>De 7 a 30 días</small>
-
-              @if (duracionInvalida()) {
-                <p class="error-campo">Ingresá una duración entre 7 y 30 días.</p>
-              }
-
-              <button type="submit" [disabled]="solicitandoId() !== null">
-                {{ solicitandoId() === libro.id ? 'Procesando…' : 'Confirmar préstamo' }}
-              </button>
-              <button
-                type="button"
-                class="secundario"
-                [disabled]="solicitandoId() !== null"
-                (click)="libroSeleccionadoId.set(null)"
-              >
-                Cancelar
-              </button>
-            </form>
-          } @else if (libro.stock > 0 && !esAdmin()) {
-            <button
-              type="button"
-              [disabled]="solicitandoId() !== null"
-              (click)="elegirLibro(libro)"
-            >
-              Solicitar préstamo
-            </button>
-          }
-        </article>
+          </span>
+        </a>
       }
     </section>
   }

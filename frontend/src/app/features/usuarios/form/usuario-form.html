@@ -5,24 +5,26 @@
 </nav>
 
 <header class="encabezado">
-  <h1>{{ esEdicion() ? 'Editar usuario' : 'Nuevo usuario' }}</h1>
-  <p class="subtitulo">
-    @if (esEdicion()) {
-      @if (usuario(); as u) {
-        <span>{{ u.nombreCompleto }}</span>
-        <span aria-hidden="true">·</span>
-        <span>Alta el {{ u.creadoEn | date: 'dd/MM/yyyy' }}</span>
-        <span aria-hidden="true">·</span>
-        <span class="estado" [class.activo]="u.activo">{{ u.activo ? 'Activo' : 'Inactivo' }}</span>
+  <div>
+    <h1>{{ esEdicion() ? 'Editar usuario' : 'Nuevo usuario' }}</h1>
+    <p class="subtitulo">
+      @if (esEdicion()) {
+        @if (usuario(); as u) {
+          <span>{{ u.nombreCompleto }}</span>
+          <span aria-hidden="true">·</span>
+          <span>Alta el {{ u.creadoEn | date: 'dd/MM/yyyy' }}</span>
+          <span aria-hidden="true">·</span>
+          <span class="estado" [class.activo]="u.activo">{{ u.activo ? 'Activo' : 'Desactivado' }}</span>
+        }
+      } @else {
+        <span>Los campos con <span class="obligatorio">*</span> son obligatorios.</span>
       }
-    } @else {
-      Completá los datos para crear la cuenta.
-    }
-  </p>
+    </p>
+  </div>
 </header>
 
 @if (cargando()) {
-  <p class="ayuda">Cargando usuario…</p>
+  <p class="cargando-texto">Cargando usuario…</p>
 } @else if (cargaFallida()) {
   <p class="alerta" role="alert">{{ error() }}</p>
 } @else {
@@ -34,7 +36,7 @@
       </div>
       <div class="campos">
         <div class="campo">
-          <label for="nombreCompleto">Nombre completo</label>
+          <label for="nombreCompleto" class="requerido">Nombre completo</label>
           <input id="nombreCompleto" type="text" formControlName="nombreCompleto" autocomplete="off"
                  placeholder="Ej.: María González" [class.invalido]="errorDe('nombreCompleto')" />
           @if (errorDe('nombreCompleto'); as mensaje) {
@@ -43,7 +45,7 @@
         </div>
 
         <div class="campo">
-          <label for="email">Email</label>
+          <label for="email" class="requerido">Email</label>
           <input id="email" type="email" formControlName="email" autocomplete="off"
                  placeholder="nombre@ejemplo.com" [class.invalido]="errorDe('email')" />
           @if (errorDe('email'); as mensaje) {
@@ -82,7 +84,7 @@
         </div>
         <div class="campos">
           <div class="campo">
-            <label for="password">Contraseña</label>
+            <label for="password" class="requerido">Contraseña</label>
             <div class="con-boton">
               <input id="password" [type]="mostrarPassword() ? 'text' : 'password'"
                      formControlName="password" autocomplete="new-password"
@@ -107,7 +109,7 @@
     }
 
     <footer class="acciones">
-      <button type="button" class="secundario" routerLink="/admin/usuarios">Cancelar</button>
+      <a class="boton secundario" routerLink="/admin/usuarios">Cancelar</a>
       <button type="submit" [disabled]="guardando()">
         @if (guardando()) {
           Guardando…

@@ -1,18 +1,4 @@
-.encabezado {
-  margin-bottom: 1.5rem;
-
-  h1 {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 2rem;
-    font-weight: normal;
-  }
-}
-
-.subtitulo {
-  margin: 0.3rem 0 0;
-  color: var(--tinta-suave);
-}
+// Encabezado, panel vacío e insignias están en src/styles.scss.
 
 .pestanas {
   display: flex;
@@ -29,7 +15,7 @@
   background: transparent;
   color: var(--tinta-suave);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: rgb(30 58 47 / 6%);
     color: var(--verde);
   }
@@ -50,8 +36,13 @@
   gap: 1.25rem;
   padding: 1.25rem;
   border: 1px solid var(--linea);
-  border-radius: 14px;
+  border-radius: var(--radio);
   background: #fff;
+  box-shadow: var(--sombra);
+
+  &.vencido {
+    border-left: 4px solid var(--error);
+  }
 
   h2 {
     margin: 0;
@@ -60,7 +51,7 @@
     font-weight: normal;
   }
 
-  .secundario {
+  > button {
     justify-self: start;
   }
 }
@@ -72,23 +63,16 @@
   gap: 1rem;
 }
 
+.insignias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .isbn {
   margin: 0.35rem 0 0;
   color: var(--tinta-suave);
   font-size: 0.85rem;
-}
-
-.estado {
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  background: var(--papel);
-  color: var(--tinta-suave);
-  font-size: 0.8rem;
-
-  &.prestado {
-    background: #e7efe9;
-    color: var(--verde);
-  }
 }
 
 .fechas {
@@ -124,12 +108,11 @@
     width: 8rem;
     margin-top: 0.4rem;
   }
-}
 
-.ayuda {
-  margin: 0.25rem 0 0;
-  color: var(--tinta-suave);
-  font-size: 0.82rem;
+  .ayuda {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+  }
 }
 
 .acciones {
@@ -138,16 +121,13 @@
 }
 
 @media (max-width: 650px) {
-  .form-renovacion {
+  .form-renovacion,
+  .prestamo-info {
     align-items: stretch;
     flex-direction: column;
   }
 
   .acciones {
     justify-content: flex-end;
-  }
-
-  .prestamo-info {
-    flex-direction: column;
   }
 }

@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ETIQUETA_ROL } from '../core/models/usuario.models';
 import { AuthService } from '../core/services/auth.service';
 
 @Component({
@@ -13,6 +14,7 @@ export class Layout {
 
   readonly usuario = this.auth.usuario;
   readonly esAdmin = this.auth.esAdmin;
+  readonly etiquetaRol = ETIQUETA_ROL;
 
   salir(): void {
     this.auth.logout();

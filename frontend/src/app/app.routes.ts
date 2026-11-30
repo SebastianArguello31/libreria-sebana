@@ -31,6 +31,12 @@ export const routes: Routes = [
         redirectTo: '',
       },
       {
+        path: 'libros/:id',
+        title: 'Detalle del libro | Biblioteca Sebana',
+        loadComponent: () =>
+          import('./features/prestamos/detalle/libro_detalle').then((m) => m.LibroDetalle),
+      },
+      {
         path: 'mis-prestamos',
         title: 'Mis préstamos | Biblioteca Sebana',
         canActivate: [rolGuard('USUARIO')],

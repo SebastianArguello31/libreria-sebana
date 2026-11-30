@@ -5,132 +5,147 @@
       <p class="subtitulo">Registrá préstamos presenciales y gestioná devoluciones.</p>
     </div>
 
-    <button type="button" (click)="mostrandoRegistro.set(!mostrandoRegistro())">
+    <button type="button" [class.secundario]="mostrandoRegistro()" (click)="mostrandoRegistro.set(!mostrandoRegistro())">
       {{ mostrandoRegistro() ? 'Cerrar formulario' : '+ Registrar préstamo' }}
     </button>
   </header>
 
+  <div class="resumen">
+    <div class="dato"><strong>{{ activos().length }}</strong><span>Préstamos activos</span></div>
+    <div class="dato" [class.alerta-dato]="vencidos() > 0"><strong>{{ vencidos() }}</strong><span>Vencidos</span></div>
+    <div class="dato"><strong>{{ porVencer() }}</strong><span>Vencen en 3 días o menos</span></div>
+    <div class="dato"><strong>{{ historial().length }}</strong><span>Devueltos o anulados</span></div>
+  </div>
+
   @if (mostrandoRegistro()) {
-    <form class="panel formulario" [formGroup]="formRegistro" (ngSubmit)="registrarPresencial()">
+    <form class="panel formulario" [formGroup]="formRegistro" (ngSubmit)="registrarPresencial()" novalidate>
       <h2>Registrar préstamo presencial</h2>
 
-      <label for="usuarioId">Lector</label>
-      <select id="usuarioId" formControlName="usuarioId">
-        <option value="">Seleccioná un lector</option>
-        @for (usuario of usuarios(); track usuario.id) {
-          <option [value]="usuario.id">
-            {{ usuario.nombreCompleto }} — {{ usuario.email }}
-          </option>
+      <div class="campo">
+        <label for="usuarioId">Lector</label>
+        <select id="usuarioId" formControlName="usuarioId" [class.invalido]="errorRegistro('usuarioId')">
+          <option [ngValue]="null">Seleccioná un lector</option>
+          @for (usuario of usuarios(); track usuario.id) {
+            <option [ngValue]="usuario.id">
+              <span class="opcion-titulo">{{ usuario.nombreCompleto }}</span>
+              <span class="opcion-detalle"><span class="separador"> — </span>{{ usuario.email }}</span>
+            </option>
+          }
+        </select>
+        @if (errorRegistro('usuarioId'); as mensaje) {
+          <small class="error-campo">{{ mensaje }}</small>
+        } @else if (usuarios().length === 0) {
+          <small class="nota">No hay lectores activos para seleccionar.</small>
         }
-      </select>
+      </div>
 
-      <label for="libroId">Libro disponible</label>
-      <select id="libroId" formControlName="libroId">
-        <option value="">Seleccioná un libro</option>
-        @for (libro of librosDisponibles(); track libro.id) {
-          <option [value]="libro.id">
-            {{ libro.titulo }} — {{ libro.stock }} disponible(s)
-          </option>
+      <div class="campo">
+        <label for="libroId">Libro disponible</label>
+        <select id="libroId" formControlName="libroId" [class.invalido]="errorRegistro('libroId')">
+          <option [ngValue]="null">Seleccioná un libro</option>
+          @for (libro of librosDisponibles(); track libro.id) {
+            <option [ngValue]="libro.id">
+              <span class="opcion-titulo">{{ libro.titulo }}</span>
+              <span class="opcion-detalle"><span class="separador"> — </span>{{ libro.autor }}</span>
+            </option>
+          }
+        </select>
+        @if (errorRegistro('libroId'); as mensaje) {
+          <small class="error-campo">{{ mensaje }}</small>
+        } @else if (librosDisponibles().length === 0) {
+          <small class="nota">No hay libros disponibles para prestar.</small>
         }
-      </select>
+      </div>
 
-      <label for="duracionDias">Duración en días</label>
-      <input
-        id="duracionDias"
-        type="number"
-        min="7"
-        max="30"
-        formControlName="duracionDias"
-      />
+      <div class="campo">
+        <label for="duracionDias">Duración en días</label>
+        <input
+          id="duracionDias"
+          type="number"
+          [min]="diasMinimos"
+          [max]="diasMaximos"
+          formControlName="duracionDias"
+          [class.invalido]="errorRegistro('duracionDias')"
+        />
+        @if (errorRegistro('duracionDias'); as mensaje) {
+          <small class="error-campo">{{ mensaje }}</small>
+        } @else {
+          <small class="nota">De {{ diasMinimos }} a {{ diasMaximos }} días.</small>
+        }
+      </div>
 
-      @if (usuarios().length === 0) {
-        <p class="ayuda">No hay lectores activos para seleccionar.</p>
-      }
-      @if (librosDisponibles().length === 0) {
-        <p class="ayuda">No hay libros disponibles para prestar.</p>
-      }
-
-      <div class="acciones">
+      <div class="botones">
         <button type="submit" [disabled]="procesandoRegistro()">
-          {{ procesandoRegistro() ? 'Registrando...' : 'Registrar' }}
+          {{ procesandoRegistro() ? 'Registrando…' : 'Registrar' }}
         </button>
       </div>
     </form>
   }
 
-  @if (aviso()) {
-    <p class="alerta exito" role="status">{{ aviso() }}</p>
+  @if (aviso(); as mensaje) {
+    <p class="alerta exito" role="status">{{ mensaje }}</p>
   }
-  @if (error()) {
-    <p class="alerta" role="alert">{{ error() }}</p>
+  @if (error(); as mensaje) {
+    <p class="alerta" role="alert">{{ mensaje }}</p>
   }
 
-  <div class="filtros">
-    <button
-      type="button"
-      class="secundario"
-      [class.seleccionado]="filtro() === 'activos'"
-      (click)="cambiarFiltro('activos')"
-    >
-      Activos
+  <div class="segmento filtros" role="group" aria-label="Filtrar préstamos">
+    <button type="button" [class.activo]="filtro() === 'activos'" (click)="cambiarFiltro('activos')">
+      Activos ({{ activos().length }})
     </button>
-    <button
-      type="button"
-      class="secundario"
-      [class.seleccionado]="filtro() === 'historial'"
-      (click)="cambiarFiltro('historial')"
-    >
-      Historial
+    <button type="button" [class.activo]="filtro() === 'historial'" (click)="cambiarFiltro('historial')">
+      Historial ({{ historial().length }})
     </button>
-    <button
-      type="button"
-      class="secundario"
-      [class.seleccionado]="filtro() === 'todos'"
-      (click)="cambiarFiltro('todos')"
-    >
-      Todos
+    <button type="button" [class.activo]="filtro() === 'todos'" (click)="cambiarFiltro('todos')">
+      Todos ({{ prestamos().length }})
     </button>
   </div>
 
-  @if (cargando()) {
-    <p class="cargando-texto">Cargando préstamos...</p>
+  @if (cargando() && prestamos().length === 0) {
+    <p class="cargando-texto">Cargando préstamos…</p>
   } @else {
     <div class="panel tabla-scroll">
-      <table>
+      <table [class.cargando]="cargando()">
         <thead>
         <tr>
           <th>Lector</th>
           <th>Libro</th>
           <th>Préstamo / vencimiento</th>
           <th>Estado</th>
-          <th>Acciones</th>
+          <th><span class="sr-only">Acciones</span></th>
         </tr>
         </thead>
         <tbody>
           @for (prestamo of prestamosVisibles(); track prestamo.id) {
+            @let vencimiento = vencimientoDe(prestamo);
             <tr>
               <td>
-                <strong>{{ prestamo.nombreUsuario }}</strong>
+                <span class="nombre">{{ prestamo.nombreUsuario }}</span>
                 <span class="secundario-texto">{{ prestamo.emailUsuario }}</span>
               </td>
               <td>{{ prestamo.tituloLibro }}</td>
-              <td>
-                {{ prestamo.fechaPrestamo | date:'dd/MM/yyyy':'UTC' }}
+              <td class="fechas">
+                {{ prestamo.fechaPrestamo | date: 'dd/MM/yyyy' : 'UTC' }}
                 <span class="secundario-texto">
-                  vence {{ prestamo.fechaVencimiento | date:'dd/MM/yyyy':'UTC' }}
+                  vence {{ prestamo.fechaVencimiento | date: 'dd/MM/yyyy' : 'UTC' }}
                 </span>
               </td>
               <td>
-                <span class="estado" [class.prestado]="prestamo.estado === 'PRESTADO'">
-                  {{ etiquetaEstado(prestamo.estado) }}
-                </span>
+                <div class="insignias">
+                  <span class="insignia" [class.prestado]="prestamo.estado === 'PRESTADO'">
+                    {{ etiquetaEstado[prestamo.estado] }}
+                  </span>
+                  @if (vencimiento) {
+                    <span class="insignia" [class]="vencimiento">{{ etiquetaVencimiento[vencimiento] }}</span>
+                  }
+                </div>
               </td>
-              <td class="acciones-celda">
+              <td class="acciones">
                 @if (prestamo.estado === 'PRESTADO') {
                   <button
                     type="button"
                     class="accion"
-                    [disabled]="prestamo.duracionDias >= 30 || procesandoId() !== null"
+                    [disabled]="prestamo.duracionDias >= diasMaximos || procesandoId() !== null"
                     (click)="iniciarRenovacion(prestamo)"
                   >
                     Renovar
@@ -138,7 +153,7 @@
                   <button
                     type="button"
                     class="accion"
-                    [disabled]="procesandoId() === prestamo.id"
+                    [disabled]="procesandoId() !== null"
                     (click)="devolver(prestamo)"
                   >
                     Devolver
@@ -146,7 +161,7 @@
                   <button
                     type="button"
                     class="accion peligro"
-                    [disabled]="procesandoId() === prestamo.id"
+                    [disabled]="procesandoId() !== null"
                     (click)="anular(prestamo)"
                   >
                     Anular
@@ -156,33 +171,28 @@
             </tr>
 
             @if (prestamoRenovacion()?.id === prestamo.id) {
-              <tr>
+              <tr class="fila-renovacion">
                 <td colspan="5">
-                  <form class="form-renovacion" [formGroup]="formRenovacion" (ngSubmit)="renovar()">
+                  <form class="form-renovacion" [formGroup]="formRenovacion" (ngSubmit)="renovar()" novalidate>
                     <div>
-                      <label [for]="'renovacion-' + prestamo.id">
-                        Nueva duración total desde el préstamo original
-                      </label>
-                      <p class="ayuda">Debe superar {{ prestamo.duracionDias }} y no pasar de 30 días.</p>
+                      <label [for]="'renovacion-' + prestamo.id">Nueva duración total desde el préstamo original</label>
+                      <p class="ayuda">Entre {{ prestamo.duracionDias + 1 }} y {{ diasMaximos }} días.</p>
                       <input
                         [id]="'renovacion-' + prestamo.id"
                         type="number"
-                        min="7"
-                        max="30"
+                        [min]="prestamo.duracionDias + 1"
+                        [max]="diasMaximos"
                         formControlName="duracionTotalDias"
+                        [class.invalido]="errorRenovacion()"
                       />
-                      @if (duracionRenovacionInvalida(prestamo)) {
-                        <p class="error-campo">
-                          La duración nueva debe superar la actual.
-                        </p>
+                      @if (errorRenovacion(); as mensaje) {
+                        <p class="error-campo">{{ mensaje }}</p>
                       }
                     </div>
-                    <div class="acciones">
-                      <button type="button" class="secundario" (click)="prestamoRenovacion.set(null)">
-                        Cancelar
-                      </button>
+                    <div class="botones">
+                      <button type="button" class="secundario" (click)="prestamoRenovacion.set(null)">Cancelar</button>
                       <button type="submit" [disabled]="procesandoId() === prestamo.id">
-                        Confirmar renovación
+                        {{ procesandoId() === prestamo.id ? 'Renovando…' : 'Confirmar renovación' }}
                       </button>
                     </div>
                   </form>
@@ -191,8 +201,11 @@
             }
           } @empty {
             <tr>
-              <td colspan="5" class="vacio">
-                No hay préstamos para mostrar en este filtro.
+              <td colspan="5">
+                <div class="vacio">
+                  <strong>No hay préstamos para mostrar</strong>
+                  <span>Probá con otro filtro.</span>
+                </div>
               </td>
             </tr>
           }

@@ -4,13 +4,14 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Subject, catchError, debounceTime, finalize, of, switchMap, tap } from 'rxjs';
+import { debounceTime, finalize } from 'rxjs';
 import { Rol, Usuario } from '../../../core/models/auth.models';
 import { Pagina } from '../../../core/models/pagina.models';
-import { ETIQUETA_ROL, FiltroUsuarios } from '../../../core/models/usuario.models';
+import { ETIQUETA_ROL } from '../../../core/models/usuario.models';
 import { AuthService } from '../../../core/services/auth.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { mensajeDeError } from '../../../core/utils/errores';
+import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 const TAMANIO_PAGINA = 10;
 
@@ -24,23 +25,24 @@ export class UsuariosLista {
   private readonly usuarios = inject(UsuarioService);
   private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
-  private readonly recargar$ = new Subject<void>();
-  private readonly pagina = signal(0);
 
   readonly etiquetaRol = ETIQUETA_ROL;
   readonly idActual = computed(() => this.auth.usuario()?.id);
   readonly resultado = signal<Pagina<Usuario> | null>(null);
+  readonly pagina = signal(0);
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(history.state?.mensaje ?? null);
   readonly procesando = signal<number | null>(null);
 
-  readonly form = this.fb.nonNullable.group({
+  // Filtros: se envían al backend, que devuelve la página ya filtrada
+  readonly filtros = this.fb.nonNullable.group({
     texto: [''],
     rol: this.fb.nonNullable.control<Rol | ''>(''),
     activo: this.fb.nonNullable.control<'' | 'true' | 'false'>(''),
   });
 
+  // Diálogo para restablecer la contraseña
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogoPassword');
   readonly usuarioPassword = signal<Usuario | null>(null);
   readonly errorPassword = signal<string | null>(null);
@@ -49,37 +51,39 @@ export class UsuariosLista {
   });
 
   constructor() {
-    this.recargar$
-      .pipe(
-        tap(() => {
-          this.cargando.set(true);
-          this.error.set(null);
-        }),
-        switchMap(() =>
-          this.usuarios.listar(this.filtroActual()).pipe(
-            catchError((err: HttpErrorResponse) => {
-              this.error.set(mensajeDeError(err));
-              return of(null);
-            }),
-          ),
-        ),
-        takeUntilDestroyed(),
-      )
-      .subscribe((res) => {
-        this.cargando.set(false);
-        if (res) this.resultado.set(res);
-      });
-
-    this.form.valueChanges
+    // Al cambiar un filtro se vuelve a la primera página (debounce para no consultar por cada tecla)
+    this.filtros.valueChanges
       .pipe(debounceTime(300), takeUntilDestroyed())
       .subscribe(() => this.irAPagina(0));
 
-    this.recargar$.next();
+    this.cargar();
+  }
+
+  cargar(): void {
+    const { texto, rol, activo } = this.filtros.getRawValue();
+
+    this.cargando.set(true);
+    this.error.set(null);
+
+    this.usuarios
+      .listar({
+        texto,
+        rol,
+        activo: activo === '' ? null : activo === 'true',
+        page: this.pagina(),
+        size: TAMANIO_PAGINA,
+        sort: 'nombreCompleto,asc',
+      })
+      .pipe(finalize(() => this.cargando.set(false)))
+      .subscribe({
+        next: (res) => this.resultado.set(res),
+        error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
+      });
   }
 
   irAPagina(numero: number): void {
     this.pagina.set(numero);
-    this.recargar$.next();
+    this.cargar();
   }
 
   iniciales(nombre: string): string {
@@ -102,7 +106,7 @@ export class UsuariosLista {
       .subscribe({
         next: () => {
           this.aviso.set(`${u.nombreCompleto} fue ${activar ? 'activado' : 'desactivado'}.`);
-          this.recargar$.next();
+          this.cargar();
         },
         error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
       });
@@ -117,6 +121,10 @@ export class UsuariosLista {
 
   cerrarPassword(): void {
     this.dialogo().nativeElement.close();
+  }
+
+  errorDePassword(): string | null {
+    return mensajeDeValidacion(this.passwordForm.controls.password);
   }
 
   guardarPassword(): void {
@@ -140,22 +148,5 @@ export class UsuariosLista {
         },
         error: (err: HttpErrorResponse) => this.errorPassword.set(mensajeDeError(err)),
       });
-  }
-
-  passwordInvalida(): boolean {
-    const control = this.passwordForm.controls.password;
-    return control.invalid && control.touched;
-  }
-
-  private filtroActual(): FiltroUsuarios {
-    const { texto, rol, activo } = this.form.getRawValue();
-    return {
-      texto,
-      rol,
-      activo: activo === '' ? null : activo === 'true',
-      page: this.pagina(),
-      size: TAMANIO_PAGINA,
-      sort: 'nombreCompleto,asc',
-    };
   }
 }

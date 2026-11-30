@@ -5,18 +5,14 @@
 </nav>
 
 <header class="encabezado">
-  <h1>{{ esEdicion() ? 'Editar libro' : 'Nuevo libro' }}</h1>
-  <p class="subtitulo">
-    @if (esEdicion()) {
-      Actualizá los datos del libro.
-    } @else {
-      Completá los datos para agregar un libro al catálogo.
-    }
-  </p>
+  <div>
+    <h1>{{ esEdicion() ? 'Editar libro' : 'Nuevo libro' }}</h1>
+    <p class="subtitulo">Los campos con <span class="obligatorio">*</span> son obligatorios.</p>
+  </div>
 </header>
 
 @if (cargando()) {
-  <p class="ayuda">Cargando libro…</p>
+  <p class="cargando-texto">Cargando libro…</p>
 } @else if (cargaFallida()) {
   <p class="alerta" role="alert">{{ error() }}</p>
 } @else {
@@ -24,61 +20,32 @@
     <section class="seccion">
       <div class="seccion-titulo">
         <h2>Datos del libro</h2>
-        <p>Título, autor y datos de publicación.</p>
+        <p>Cómo se va a ver en el catálogo.</p>
       </div>
 
       <div class="campos">
-        <div class="campo">
-          <label for="titulo">Título</label>
-          <input
-            id="titulo"
-            type="text"
-            formControlName="titulo"
-            placeholder="Ej.: El principito"
-            [class.invalido]="errorDe('titulo')"
-          />
+        <div class="campo campo-completo">
+          <label for="titulo" class="requerido">Título</label>
+          <input id="titulo" type="text" formControlName="titulo" placeholder="Ej.: El principito"
+                 [class.invalido]="errorDe('titulo')" />
           @if (errorDe('titulo'); as mensaje) {
             <small class="error-campo">{{ mensaje }}</small>
           }
         </div>
 
-        <div class="campo">
-          <label for="autor">Autor</label>
-          <input
-            id="autor"
-            type="text"
-            formControlName="autor"
-            placeholder="Ej.: Antoine de Saint-Exupéry"
-            [class.invalido]="errorDe('autor')"
-          />
+        <div class="campo campo-completo">
+          <label for="autor" class="requerido">Autor</label>
+          <input id="autor" type="text" formControlName="autor" placeholder="Ej.: Antoine de Saint-Exupéry"
+                 [class.invalido]="errorDe('autor')" />
           @if (errorDe('autor'); as mensaje) {
             <small class="error-campo">{{ mensaje }}</small>
           }
         </div>
 
         <div class="campo">
-          <label for="isbn">ISBN</label>
-          <input
-            id="isbn"
-            type="text"
-            formControlName="isbn"
-            placeholder="ISBN del libro"
-            [class.invalido]="errorDe('isbn')"
-          />
-          @if (errorDe('isbn'); as mensaje) {
-            <small class="error-campo">{{ mensaje }}</small>
-          }
-        </div>
-
-        <div class="campo">
           <label for="editorial">Editorial</label>
-          <input
-            id="editorial"
-            type="text"
-            formControlName="editorial"
-            placeholder="Editorial"
-            [class.invalido]="errorDe('editorial')"
-          />
+          <input id="editorial" type="text" formControlName="editorial" placeholder="Ej.: Salamandra"
+                 [class.invalido]="errorDe('editorial')" />
           @if (errorDe('editorial'); as mensaje) {
             <small class="error-campo">{{ mensaje }}</small>
           }
@@ -86,45 +53,51 @@
 
         <div class="campo">
           <label for="anioPublicacion">Año de publicación</label>
-          <input
-            id="anioPublicacion"
-            type="number"
-            min="1"
-            max="32767"
-            formControlName="anioPublicacion"
-            placeholder="Ej.: 1943"
-            [class.invalido]="errorDe('anioPublicacion')"
-          />
+          <input id="anioPublicacion" type="number" min="1" formControlName="anioPublicacion" placeholder="Ej.: 1943"
+                 [class.invalido]="errorDe('anioPublicacion')" />
           @if (errorDe('anioPublicacion'); as mensaje) {
-            <small class="error-campo">{{ mensaje }}</small>
-          }
-        </div>
-
-        <div class="campo">
-          <label for="stock">Stock</label>
-          <input
-            id="stock"
-            type="number"
-            min="0"
-            formControlName="stock"
-            [class.invalido]="errorDe('stock')"
-          />
-          @if (errorDe('stock'); as mensaje) {
             <small class="error-campo">{{ mensaje }}</small>
           }
         </div>
 
         <div class="campo campo-completo">
           <label for="descripcion">Descripción</label>
-          <textarea
-            id="descripcion"
-            rows="4"
-            formControlName="descripcion"
-            placeholder="Descripción breve del libro"
-            [class.invalido]="errorDe('descripcion')">
-          </textarea>
+          <textarea id="descripcion" rows="4" formControlName="descripcion"
+                    placeholder="Resumen breve que verán los lectores en el detalle del libro"
+                    [class.invalido]="errorDe('descripcion')"></textarea>
           @if (errorDe('descripcion'); as mensaje) {
             <small class="error-campo">{{ mensaje }}</small>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <div class="seccion-titulo">
+        <h2>Inventario</h2>
+        <p>Identificación y ejemplares que se pueden prestar.</p>
+      </div>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="isbn">ISBN</label>
+          <input id="isbn" type="text" formControlName="isbn" placeholder="Ej.: 9780156012195"
+                 [class.invalido]="errorDe('isbn')" />
+          @if (errorDe('isbn'); as mensaje) {
+            <small class="error-campo">{{ mensaje }}</small>
+          } @else {
+            <small class="nota">Opcional, pero no se puede repetir.</small>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="stock" class="requerido">Ejemplares disponibles</label>
+          <input id="stock" type="number" min="0" formControlName="stock"
+                 [class.invalido]="errorDe('stock')" />
+          @if (errorDe('stock'); as mensaje) {
+            <small class="error-campo">{{ mensaje }}</small>
+          } @else {
+            <small class="nota">Baja sola con cada préstamo y sube con cada devolución.</small>
           }
         </div>
       </div>
@@ -135,12 +108,9 @@
     }
 
     <footer class="acciones">
-      <button type="button" class="secundario" routerLink="/admin/libros">
-        Cancelar
-      </button>
-
+      <a class="boton secundario" routerLink="/admin/libros">Cancelar</a>
       <button type="submit" [disabled]="guardando()">
-        {{ guardando() ? 'Guardando…' : (esEdicion() ? 'Guardar cambios' : 'Crear libro') }}
+        {{ guardando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Crear libro' }}
       </button>
     </footer>
   </form>

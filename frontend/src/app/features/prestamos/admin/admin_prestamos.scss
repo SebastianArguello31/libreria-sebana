@@ -1,36 +1,21 @@
-.encabezado {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+// Encabezado, panel, tabla, acciones e insignias están en src/styles.scss.
 
-  h1 {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 2rem;
-    font-weight: normal;
-  }
-}
-
-.subtitulo,
-.ayuda,
-.secundario-texto {
-  color: var(--tinta-suave);
-}
-
-.subtitulo {
-  margin: 0.3rem 0 0;
-}
-
+// Formulario de préstamo presencial: lector, libro y duración en una fila
 .formulario {
   display: grid;
-  gap: 0.65rem;
+  grid-template-columns: 2fr 2fr 1fr;
+  align-items: start;
+  gap: 1rem;
   margin-bottom: 1.25rem;
   padding: 1.25rem;
 
+  h2,
+  .botones {
+    grid-column: 1 / -1;
+  }
+
   h2 {
-    margin: 0 0 0.5rem;
+    margin: 0;
     font-family: var(--serif);
     font-weight: normal;
   }
@@ -38,106 +23,33 @@
   select,
   input {
     width: 100%;
-    max-width: 35rem;
-    margin-bottom: 0.4rem;
   }
 }
 
 .filtros {
-  display: flex;
-  gap: 0.5rem;
-  margin: 1rem 0;
-
-  .seleccionado {
-    background: var(--verde);
-    color: var(--papel);
-  }
-}
-
-.panel {
-  border: 1px solid var(--linea);
-  border-radius: 14px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.tabla-scroll {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th {
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--linea);
-  background: var(--papel);
-  text-align: left;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tinta-suave);
-}
-
-td {
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid #ebe6dd;
-  vertical-align: middle;
-}
-
-tr:last-child td {
-  border-bottom: none;
+  margin-bottom: 1rem;
 }
 
 .secundario-texto {
   display: block;
   margin-top: 0.2rem;
   font-size: 0.8rem;
-}
-
-.estado {
-  display: inline-block;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: var(--papel);
   color: var(--tinta-suave);
-  font-size: 0.8rem;
-
-  &.prestado {
-    background: #e7efe9;
-    color: var(--verde);
-  }
 }
 
-.acciones-celda {
+.fechas {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.accion {
-  margin: 0.1rem;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--verde);
-  font-size: 0.8rem;
-  cursor: pointer;
+.insignias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
 
-  &:hover:not(:disabled) {
-    border-color: var(--linea);
-    background: var(--papel);
-  }
-
-  &.peligro {
-    color: var(--error);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+.fila-renovacion td {
+  background: var(--papel);
 }
 
 .form-renovacion {
@@ -145,30 +57,98 @@ tr:last-child td {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem;
 
   input {
     width: 8rem;
     margin-top: 0.4rem;
   }
+
+  .ayuda {
+    margin: 0.25rem 0 0;
+    font-size: 0.82rem;
+  }
 }
 
-.acciones {
+.botones {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
 }
 
-.vacio {
-  padding: 1.5rem;
-  text-align: center;
-  color: var(--tinta-suave);
-}
-
 @media (max-width: 800px) {
-  .encabezado,
+  .formulario {
+    grid-template-columns: 1fr;
+  }
+
   .form-renovacion {
     align-items: stretch;
     flex-direction: column;
   }
+}
+
+// Listas del formulario con menú propio (Chrome y Edge; en otros navegadores se ve la lista común)
+.formulario select,
+.formulario ::picker(select) {
+  appearance: base-select;
+}
+
+.formulario select {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 0.7rem;
+  background-image: none; // se usa la flecha propia de base-select (::picker-icon)
+
+  &::picker-icon {
+    margin-left: auto;
+    color: var(--tinta-suave);
+    transition: rotate 0.15s;
+  }
+
+  &:open::picker-icon {
+    rotate: 180deg;
+  }
+}
+
+.formulario ::picker(select) {
+  margin-top: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-sm);
+  box-shadow: 0 8px 24px rgb(27 27 27 / 12%);
+}
+
+.formulario option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--papel);
+  }
+
+  &:checked {
+    background: var(--verde-suave);
+  }
+
+  &::checkmark {
+    display: none;
+  }
+}
+
+.opcion-titulo {
+  font-weight: 600;
+}
+
+.opcion-detalle {
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+}
+
+// El " — " solo se ve en la lista cerrada, donde todo queda en una línea
+.separador {
+  display: none;
 }

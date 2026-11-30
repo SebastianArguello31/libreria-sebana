@@ -1,92 +1,11 @@
-.migas {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--tinta-suave);
+// Encabezado, tarjeta, secciones, campos y estados están en src/styles.scss.
 
-  a {
-    color: var(--verde);
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-}
-
-.encabezado {
-  margin-bottom: 1.5rem;
-
-  h1 {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 2rem;
-    font-weight: normal;
-  }
-}
-
+// En edición el subtítulo muestra nombre · fecha de alta · estado en una línea
 .subtitulo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
-  margin: 0.35rem 0 0;
-  font-size: 0.95rem;
-  color: var(--tinta-suave);
-}
-
-.estado {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-
-  &::before {
-    content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: #b5ada0;
-  }
-
-  &.activo {
-    color: var(--verde);
-
-    &::before {
-      background: #3f8f63;
-    }
-  }
-}
-
-.tarjeta {
-  max-width: 860px;
-  border: 1px solid var(--linea);
-  border-radius: 14px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.seccion {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 2rem;
-  padding: 1.75rem 2rem;
-  border-bottom: 1px solid #ebe6dd;
-}
-
-.seccion-titulo {
-  h2 {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-  }
-
-  p {
-    margin: 0.35rem 0 0;
-    font-size: 0.85rem;
-    line-height: 1.45;
-    color: var(--tinta-suave);
-  }
 }
 
 .campos {
@@ -94,11 +13,6 @@
   flex-direction: column;
   gap: 1.1rem;
   min-width: 0;
-}
-
-.campo {
-  display: flex;
-  flex-direction: column;
 }
 
 // ---------- Tarjetas de rol ----------
@@ -200,41 +114,8 @@
   }
 }
 
-.nota {
-  margin: 0.35rem 0 0;
-  font-size: 0.8rem;
-  color: var(--tinta-suave);
-}
-
-.alerta {
-  margin: 1.25rem 2rem 0;
-}
-
-.acciones {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding: 1.1rem 2rem;
-  background: var(--papel);
-}
-
-.ayuda {
-  color: var(--tinta-suave);
-}
-
-// ---------- Pantallas angostas ----------
 @media (max-width: 720px) {
-  .seccion {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    padding: 1.5rem;
-  }
-
   .roles {
     grid-template-columns: 1fr;
-  }
-
-  .acciones {
-    padding: 1rem 1.5rem;
   }
 }

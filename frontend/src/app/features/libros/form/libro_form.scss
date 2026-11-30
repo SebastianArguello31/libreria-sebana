@@ -1,0 +1,31 @@
+// Tarjeta, secciones y campos están en src/styles.scss.
+
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+@media (max-width: 720px) {
+  .campos {
+    grid-template-columns: 1fr;
+  }
+
+  .campo-completo {
+    grid-column: auto;
+  }
+}

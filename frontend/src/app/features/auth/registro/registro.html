@@ -1,4 +1,6 @@
 <main class="pagina">
+  <a class="volver" routerLink="/">← Volver al catálogo</a>
+
   <form class="contenido" [formGroup]="form" (ngSubmit)="registrar()" novalidate>
     <h1>Crear cuenta</h1>
     <p class="ayuda">Biblioteca Sebana · Socio lector</p>
@@ -59,6 +61,6 @@
       {{ cargando() ? 'Creando cuenta…' : 'Crear cuenta' }}
     </button>
 
-    <p class="pie">¿Ya tenés cuenta? <a routerLink="/login">Ingresá</a></p>
+    <p class="pie-form">¿Ya tenés cuenta? <a routerLink="/login">Ingresá</a></p>
   </form>
 </main>

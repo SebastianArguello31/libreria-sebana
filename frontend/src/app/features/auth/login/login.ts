@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { mensajeDeError } from '../../../core/utils/errores';
+import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 @Component({
   selector: 'app-login',
@@ -44,9 +45,8 @@ export class Login {
       });
   }
 
-  campoInvalido(campo: 'email' | 'password'): boolean {
-    const control = this.form.controls[campo];
-    return control.invalid && control.touched;
+  errorDe(campo: 'email' | 'password'): string | null {
+    return mensajeDeValidacion(this.form.controls[campo]);
   }
 
   private destinoSeguro(): string {

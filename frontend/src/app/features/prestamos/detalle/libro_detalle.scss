@@ -1,0 +1,110 @@
+// Migas, insignias, campos y botones están en src/styles.scss.
+
+.detalle {
+  max-width: 860px;
+  margin-top: 1rem;
+  padding: 2rem;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: #fff;
+  box-shadow: var(--sombra);
+}
+
+h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 2.2rem;
+  font-weight: normal;
+  line-height: 1.15;
+}
+
+.autor {
+  margin: 0.4rem 0 0;
+  font-size: 1.1rem;
+  color: var(--tinta-suave);
+}
+
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin: 1.75rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--linea-suave);
+  border-bottom: 1px solid var(--linea-suave);
+
+  dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+  }
+
+  dd {
+    margin: 0.35rem 0 0;
+  }
+
+  .insignia {
+    white-space: normal;
+  }
+}
+
+.descripcion {
+  max-width: 60ch;
+  margin: 0 0 1.5rem;
+  line-height: 1.6;
+}
+
+.solicitud {
+  padding: 1.25rem;
+  border-radius: var(--radio-sm);
+  background: var(--papel);
+
+  .ayuda {
+    margin: 0 0 1rem;
+  }
+
+  .ayuda:last-child {
+    margin: 0;
+  }
+
+  form {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  input {
+    width: 10rem;
+  }
+
+  button {
+    margin-top: 1.4rem;
+  }
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .detalle {
+    padding: 1.25rem;
+  }
+
+  .solicitud form {
+    flex-direction: column;
+    align-items: stretch;
+
+    input {
+      width: 100%;
+    }
+
+    button {
+      margin-top: 0;
+    }
+  }
+}

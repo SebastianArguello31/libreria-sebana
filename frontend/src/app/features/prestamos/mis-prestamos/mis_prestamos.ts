@@ -3,9 +3,16 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
-import { Prestamo } from '../../../core/models/prestamo.models';
+import {
+  DIAS_MAXIMOS,
+  DIAS_MINIMOS,
+  ETIQUETA_ESTADO,
+  Prestamo,
+} from '../../../core/models/prestamo.models';
 import { PrestamoService } from '../../../core/services/prestamo.service';
 import { mensajeDeError } from '../../../core/utils/errores';
+import { ETIQUETA_VENCIMIENTO, vencimientoDe } from '../../../core/utils/prestamos';
+import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type VistaPrestamos = 'actuales' | 'historial';
 
@@ -18,6 +25,11 @@ type VistaPrestamos = 'actuales' | 'historial';
 export class MisPrestamos {
   private readonly prestamosApi = inject(PrestamoService);
   private readonly fb = inject(FormBuilder);
+
+  readonly etiquetaEstado = ETIQUETA_ESTADO;
+  readonly etiquetaVencimiento = ETIQUETA_VENCIMIENTO;
+  readonly vencimientoDe = vencimientoDe;
+  readonly diasMaximos = DIAS_MAXIMOS;
 
   readonly vista = signal<VistaPrestamos>('actuales');
   readonly actuales = signal<Prestamo[]>([]);
@@ -33,7 +45,7 @@ export class MisPrestamos {
   readonly aviso = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
-    duracionTotalDias: [7, [Validators.required, Validators.min(7), Validators.max(30)]],
+    duracionTotalDias: [DIAS_MINIMOS],
   });
 
   constructor() {
@@ -50,9 +62,9 @@ export class MisPrestamos {
     })
       .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
-        next: (resultado) => {
-          this.actuales.set(resultado.actuales);
-          this.historial.set(resultado.historial);
+        next: ({ actuales, historial }) => {
+          this.actuales.set(actuales);
+          this.historial.set(historial);
         },
         error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
       });
@@ -65,23 +77,23 @@ export class MisPrestamos {
     this.prestamoSeleccionado.set(null);
   }
 
+  /** La nueva duración total debe superar la actual y no pasar de 30 días. */
   iniciarRenovacion(prestamo: Prestamo): void {
-    if (prestamo.duracionDias >= 30) return;
+    const control = this.form.controls.duracionTotalDias;
+    control.setValidators([
+      Validators.required,
+      Validators.min(prestamo.duracionDias + 1),
+      Validators.max(DIAS_MAXIMOS),
+    ]);
+    this.form.reset({ duracionTotalDias: prestamo.duracionDias + 1 });
 
     this.error.set(null);
     this.aviso.set(null);
     this.prestamoSeleccionado.set(prestamo);
-    this.form.reset({ duracionTotalDias: prestamo.duracionDias });
   }
 
-  cancelarRenovacion(): void {
-    this.prestamoSeleccionado.set(null);
-    this.error.set(null);
-  }
-
-  duracionNoAumenta(prestamo: Prestamo): boolean {
-    const control = this.form.controls.duracionTotalDias;
-    return control.touched && control.value <= prestamo.duracionDias;
+  errorDuracion(): string | null {
+    return mensajeDeValidacion(this.form.controls.duracionTotalDias);
   }
 
   renovar(): void {
@@ -93,18 +105,11 @@ export class MisPrestamos {
       return;
     }
 
-    const duracionTotalDias = this.form.controls.duracionTotalDias.value;
-
-    if (duracionTotalDias <= prestamo.duracionDias) {
-      this.form.controls.duracionTotalDias.markAsTouched();
-      return;
-    }
-
     this.renovandoId.set(prestamo.id);
     this.error.set(null);
 
     this.prestamosApi
-      .renovarMio(prestamo.id, { duracionTotalDias })
+      .renovarMio(prestamo.id, this.form.getRawValue())
       .pipe(finalize(() => this.renovandoId.set(null)))
       .subscribe({
         next: () => {
@@ -114,9 +119,5 @@ export class MisPrestamos {
         },
         error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
       });
-  }
-
-  etiquetaEstado(estado: Prestamo['estado']): string {
-    return estado === 'DEVUELTO' ? 'Devuelto' : 'Anulado';
   }
 }

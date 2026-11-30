@@ -2,15 +2,21 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { finalize, forkJoin } from 'rxjs';
-import { LibroDisponible } from '../../../core/models/catalogo.models';
-import { Prestamo } from '../../../core/models/prestamo.models';
-import { Pagina } from '../../../core/models/pagina.models';
+import { Observable, finalize, forkJoin } from 'rxjs';
 import { Usuario } from '../../../core/models/auth.models';
+import { Libro } from '../../../core/models/libro.models';
+import {
+  DIAS_MAXIMOS,
+  DIAS_MINIMOS,
+  ETIQUETA_ESTADO,
+  Prestamo,
+} from '../../../core/models/prestamo.models';
 import { LibroCatalogoService } from '../../../core/services/libro_catalogo.service';
 import { PrestamoService } from '../../../core/services/prestamo.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { mensajeDeError } from '../../../core/utils/errores';
+import { ETIQUETA_VENCIMIENTO, vencimientoDe } from '../../../core/utils/prestamos';
+import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type FiltroPrestamos = 'activos' | 'historial' | 'todos';
 
@@ -26,19 +32,27 @@ export class AdminPrestamos {
   private readonly librosApi = inject(LibroCatalogoService);
   private readonly fb = inject(FormBuilder);
 
+  readonly etiquetaEstado = ETIQUETA_ESTADO;
+  readonly etiquetaVencimiento = ETIQUETA_VENCIMIENTO;
+  readonly vencimientoDe = vencimientoDe;
+  readonly diasMinimos = DIAS_MINIMOS;
+  readonly diasMaximos = DIAS_MAXIMOS;
+
   readonly prestamos = signal<Prestamo[]>([]);
   readonly usuarios = signal<Usuario[]>([]);
-  readonly libros = signal<LibroDisponible[]>([]);
+  readonly libros = signal<Libro[]>([]);
   readonly librosDisponibles = computed(() => this.libros().filter((libro) => libro.stock > 0));
 
   readonly filtro = signal<FiltroPrestamos>('activos');
+  readonly activos = computed(() => this.prestamos().filter((p) => p.estado === 'PRESTADO'));
+  readonly historial = computed(() => this.prestamos().filter((p) => p.estado !== 'PRESTADO'));
+  readonly vencidos = computed(() => this.activos().filter((p) => vencimientoDe(p) === 'vencido').length);
+  readonly porVencer = computed(() => this.activos().filter((p) => vencimientoDe(p) === 'por-vencer').length);
+
   readonly prestamosVisibles = computed(() => {
-    if (this.filtro() === 'activos') {
-      return this.prestamos().filter((prestamo) => prestamo.estado === 'PRESTADO');
-    }
-    if (this.filtro() === 'historial') {
-      return this.prestamos().filter((prestamo) => prestamo.estado !== 'PRESTADO');
-    }
+    const filtro = this.filtro();
+    if (filtro === 'activos') return this.activos();
+    if (filtro === 'historial') return this.historial();
     return this.prestamos();
   });
 
@@ -51,17 +65,17 @@ export class AdminPrestamos {
   readonly aviso = signal<string | null>(null);
 
   readonly formRegistro = this.fb.group({
-    usuarioId: ['', Validators.required],
-    libroId: ['', Validators.required],
-    duracionDias: this.fb.nonNullable.control(7, [
+    usuarioId: this.fb.control<number | null>(null, Validators.required),
+    libroId: this.fb.control<number | null>(null, Validators.required),
+    duracionDias: this.fb.nonNullable.control(DIAS_MINIMOS, [
       Validators.required,
-      Validators.min(7),
-      Validators.max(30),
+      Validators.min(DIAS_MINIMOS),
+      Validators.max(DIAS_MAXIMOS),
     ]),
   });
 
   readonly formRenovacion = this.fb.nonNullable.group({
-    duracionTotalDias: [7, [Validators.required, Validators.min(7), Validators.max(30)]],
+    duracionTotalDias: [DIAS_MINIMOS],
   });
 
   constructor() {
@@ -78,21 +92,17 @@ export class AdminPrestamos {
         rol: 'USUARIO',
         activo: true,
         page: 0,
-        size: 100,
+        size: 50,
         sort: 'nombreCompleto,asc',
       }),
       libros: this.librosApi.listarActivos(),
     })
       .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
-        next: (resultado: {
-          prestamos: Prestamo[];
-          usuarios: Pagina<Usuario>;
-          libros: LibroDisponible[];
-        }) => {
-          this.prestamos.set(resultado.prestamos);
-          this.usuarios.set(resultado.usuarios.content);
-          this.libros.set(resultado.libros);
+        next: ({ prestamos, usuarios, libros }) => {
+          this.prestamos.set(prestamos);
+          this.usuarios.set(usuarios.content);
+          this.libros.set(libros);
         },
         error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
       });
@@ -103,34 +113,28 @@ export class AdminPrestamos {
     this.prestamoRenovacion.set(null);
   }
 
+  errorRegistro(campo: 'usuarioId' | 'libroId' | 'duracionDias'): string | null {
+    return mensajeDeValidacion(this.formRegistro.controls[campo]);
+  }
+
   registrarPresencial(): void {
     if (this.formRegistro.invalid) {
       this.formRegistro.markAllAsTouched();
       return;
     }
 
-    const datos = this.formRegistro.getRawValue();
-    const usuarioId = Number(datos.usuarioId);
-    const libroId = Number(datos.libroId);
+    const { usuarioId, libroId, duracionDias } = this.formRegistro.getRawValue();
 
     this.procesandoRegistro.set(true);
-    this.error.set(null);
-    this.aviso.set(null);
+    this.limpiarMensajes();
 
     this.prestamosApi
-      .registrarPresencial(usuarioId, {
-        libroId,
-        duracionDias: datos.duracionDias,
-      })
+      .registrarPresencial(usuarioId!, { libroId: libroId!, duracionDias })
       .pipe(finalize(() => this.procesandoRegistro.set(false)))
       .subscribe({
         next: () => {
           this.aviso.set('Préstamo presencial registrado.');
-          this.formRegistro.reset({
-            usuarioId: '',
-            libroId: '',
-            duracionDias: 7,
-          });
+          this.formRegistro.reset({ usuarioId: null, libroId: null, duracionDias: DIAS_MINIMOS });
           this.mostrandoRegistro.set(false);
           this.cargar();
         },
@@ -138,19 +142,22 @@ export class AdminPrestamos {
       });
   }
 
+  /** La nueva duración total debe superar la actual y no pasar de 30 días. */
   iniciarRenovacion(prestamo: Prestamo): void {
-    if (prestamo.duracionDias >= 30) return;
+    const control = this.formRenovacion.controls.duracionTotalDias;
+    control.setValidators([
+      Validators.required,
+      Validators.min(prestamo.duracionDias + 1),
+      Validators.max(DIAS_MAXIMOS),
+    ]);
+    this.formRenovacion.reset({ duracionTotalDias: prestamo.duracionDias + 1 });
 
     this.error.set(null);
     this.prestamoRenovacion.set(prestamo);
-    this.formRenovacion.reset({
-      duracionTotalDias: prestamo.duracionDias,
-    });
   }
 
-  duracionRenovacionInvalida(prestamo: Prestamo): boolean {
-    const control = this.formRenovacion.controls.duracionTotalDias;
-    return control.touched && control.value <= prestamo.duracionDias;
+  errorRenovacion(): string | null {
+    return mensajeDeValidacion(this.formRenovacion.controls.duracionTotalDias);
   }
 
   renovar(): void {
@@ -162,72 +169,39 @@ export class AdminPrestamos {
       return;
     }
 
-    const duracionTotalDias = this.formRenovacion.controls.duracionTotalDias.value;
-
-    if (duracionTotalDias <= prestamo.duracionDias) {
-      this.formRenovacion.controls.duracionTotalDias.markAsTouched();
-      return;
-    }
-
-    this.procesandoId.set(prestamo.id);
-    this.error.set(null);
-
-    this.prestamosApi
-      .renovarComoAdmin(prestamo.id, { duracionTotalDias })
-      .pipe(finalize(() => this.procesandoId.set(null)))
-      .subscribe({
-        next: () => {
-          this.aviso.set('Préstamo renovado.');
-          this.prestamoRenovacion.set(null);
-          this.cargar();
-        },
-        error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
-      });
+    this.ejecutar(
+      prestamo,
+      this.prestamosApi.renovarComoAdmin(prestamo.id, this.formRenovacion.getRawValue()),
+      'Préstamo renovado.',
+    );
   }
 
   devolver(prestamo: Prestamo): void {
-    if (!confirm(`¿Registrar la devolución de “${prestamo.tituloLibro}”?`)) {
-      return;
-    }
-
-    this.procesandoId.set(prestamo.id);
-    this.error.set(null);
-
-    this.prestamosApi
-      .devolver(prestamo.id)
-      .pipe(finalize(() => this.procesandoId.set(null)))
-      .subscribe({
-        next: () => {
-          this.aviso.set('Devolución registrada.');
-          this.cargar();
-        },
-        error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
-      });
+    if (!confirm(`¿Registrar la devolución de “${prestamo.tituloLibro}”?`)) return;
+    this.ejecutar(prestamo, this.prestamosApi.devolver(prestamo.id), 'Devolución registrada.');
   }
 
   anular(prestamo: Prestamo): void {
-    if (!confirm(`¿Anular el préstamo de “${prestamo.tituloLibro}”?`)) {
-      return;
-    }
-
-    this.procesandoId.set(prestamo.id);
-    this.error.set(null);
-
-    this.prestamosApi
-      .anular(prestamo.id)
-      .pipe(finalize(() => this.procesandoId.set(null)))
-      .subscribe({
-        next: () => {
-          this.aviso.set('Préstamo anulado.');
-          this.cargar();
-        },
-        error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
-      });
+    if (!confirm(`¿Anular el préstamo de “${prestamo.tituloLibro}”?`)) return;
+    this.ejecutar(prestamo, this.prestamosApi.anular(prestamo.id), 'Préstamo anulado.');
   }
 
-  etiquetaEstado(estado: Prestamo['estado']): string {
-    if (estado === 'PRESTADO') return 'En préstamo';
-    if (estado === 'DEVUELTO') return 'Devuelto';
-    return 'Anulado';
+  private ejecutar(prestamo: Prestamo, peticion: Observable<unknown>, mensajeExito: string): void {
+    this.procesandoId.set(prestamo.id);
+    this.limpiarMensajes();
+
+    peticion.pipe(finalize(() => this.procesandoId.set(null))).subscribe({
+      next: () => {
+        this.aviso.set(mensajeExito);
+        this.prestamoRenovacion.set(null);
+        this.cargar();
+      },
+      error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
+    });
+  }
+
+  private limpiarMensajes(): void {
+    this.error.set(null);
+    this.aviso.set(null);
   }
 }

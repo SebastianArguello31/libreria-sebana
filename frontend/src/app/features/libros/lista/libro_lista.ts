@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { Libro } from '../../../core/models/libro.models';
 import { LibroService } from '../../../core/services/libro.service';
 import { mensajeDeError } from '../../../core/utils/errores';
@@ -12,7 +12,7 @@ type FiltroEstado = 'todos' | 'activos' | 'inactivos';
   selector: 'app-libros-lista',
   imports: [RouterLink],
   templateUrl: './libro_lista.html',
-  styleUrl: './libro_lista.css',
+  styleUrl: './libro_lista.scss',
 })
 export class LibrosLista {
   private readonly servicio = inject(LibroService);
@@ -25,31 +25,29 @@ export class LibrosLista {
   readonly aviso = signal<string | null>(history.state?.mensaje ?? null);
   readonly procesando = signal<number | null>(null);
 
+  // Números del resumen
+  readonly activos = computed(() => this.libros().filter((l) => l.activo));
+  readonly sinStock = computed(() => this.activos().filter((l) => l.stock === 0).length);
+  readonly ejemplares = computed(() => this.activos().reduce((total, l) => total + l.stock, 0));
+
   readonly filtrados = computed(() => {
-    const texto = this.busqueda().trim().toLocaleLowerCase();
+    const texto = this.busqueda().trim().toLowerCase();
     const estado = this.estado();
 
     return this.libros().filter((libro) => {
-      const coincideTexto =
-        !texto ||
-        libro.titulo.toLocaleLowerCase().includes(texto) ||
-        libro.autor.toLocaleLowerCase().includes(texto) ||
-        (libro.isbn ?? '').toLocaleLowerCase().includes(texto);
-
-      const coincideEstado =
-        estado === 'todos' ||
-        (estado === 'activos' && libro.activo) ||
-        (estado === 'inactivos' && !libro.activo);
-
-      return coincideTexto && coincideEstado;
+      const coincideEstado = estado === 'todos' || (estado === 'activos') === libro.activo;
+      const coincideTexto = [libro.titulo, libro.autor, libro.isbn ?? ''].some((valor) =>
+        valor.toLowerCase().includes(texto),
+      );
+      return coincideEstado && coincideTexto;
     });
   });
 
   constructor() {
-    this.recargar();
+    this.cargar();
   }
 
-  recargar(): void {
+  cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
 
@@ -62,37 +60,24 @@ export class LibrosLista {
       });
   }
 
-  iniciales(titulo: string): string {
-    return titulo
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((parte) => parte[0])
-      .join('')
-      .toUpperCase();
-  }
-
   cambiarEstado(libro: Libro): void {
-    if (this.procesando() !== null) return;
+    const activar = !libro.activo;
+    if (!confirm(`¿${activar ? 'Activar' : 'Dar de baja'} "${libro.titulo}"?`)) return;
 
-    const activo = !libro.activo;
-    const accion = activo ? 'Activar' : 'Dar de baja';
-
-    if (!confirm(`¿${accion} "${libro.titulo}"?`)) return;
+    const peticion: Observable<unknown> = activar
+      ? this.servicio.cambiarEstado(libro.id, true)
+      : this.servicio.darDeBaja(libro.id);
 
     this.procesando.set(libro.id);
     this.error.set(null);
     this.aviso.set(null);
 
-    this.servicio
-      .cambiarEstado(libro.id, activo)
-      .pipe(finalize(() => this.procesando.set(null)))
-      .subscribe({
-        next: () => {
-          this.recargar();
-          this.aviso.set(`"${libro.titulo}" ${activo ? 'fue activado' : 'fue dado de baja'}.`);
-        },
-        error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
-      });
+    peticion.pipe(finalize(() => this.procesando.set(null))).subscribe({
+      next: () => {
+        this.aviso.set(`"${libro.titulo}" ${activar ? 'fue activado' : 'fue dado de baja'}.`);
+        this.cargar();
+      },
+      error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),
+    });
   }
 }

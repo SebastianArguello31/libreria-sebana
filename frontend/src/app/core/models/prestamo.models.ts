@@ -24,3 +24,13 @@ export interface PrestamoCrear {
 export interface PrestamoRenovar {
   duracionTotalDias: number;
 }
+
+export const ETIQUETA_ESTADO: Record<EstadoPrestamo, string> = {
+  PRESTADO: 'En préstamo',
+  DEVUELTO: 'Devuelto',
+  ANULADO: 'Anulado',
+};
+
+// Duración mínima y máxima de un préstamo, igual que en el backend.
+export const DIAS_MINIMOS = 7;
+export const DIAS_MAXIMOS = 30;

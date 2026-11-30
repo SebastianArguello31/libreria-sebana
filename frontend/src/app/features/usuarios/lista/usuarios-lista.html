@@ -1,9 +1,9 @@
 <header class="encabezado">
   <div>
     <h1>Usuarios</h1>
-    <p class="subtitulo">Cuentas de socios lectores y administradores de la biblioteca.</p>
+    <p class="subtitulo">Cuentas de socios lectores y administradores.</p>
   </div>
-  <button type="button" class="nuevo" routerLink="/admin/usuarios/nuevo">+ Nuevo usuario</button>
+  <a class="boton" routerLink="/admin/usuarios/nuevo">+ Nuevo usuario</a>
 </header>
 
 @if (aviso(); as mensaje) {
@@ -14,7 +14,7 @@
 }
 
 <section class="panel">
-  <form class="filtros" [formGroup]="form">
+  <form class="filtros" [formGroup]="filtros">
     <div class="buscador">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
@@ -31,7 +31,7 @@
     <select formControlName="activo" aria-label="Filtrar por estado">
       <option value="">Todos los estados</option>
       <option value="true">Activos</option>
-      <option value="false">Inactivos</option>
+      <option value="false">Desactivados</option>
     </select>
   </form>
 
@@ -70,7 +70,7 @@
                 <span class="rol" [class.admin]="u.rol === 'ADMIN'">{{ etiquetaRol[u.rol] }}</span>
               </td>
               <td>
-                <span class="estado" [class.activo]="u.activo">{{ u.activo ? 'Activo' : 'Inactivo' }}</span>
+                <span class="estado" [class.activo]="u.activo">{{ u.activo ? 'Activo' : 'Desactivado' }}</span>
               </td>
               <td class="fecha">{{ u.creadoEn | date: 'dd/MM/yyyy' }}</td>
               <td class="acciones">
@@ -136,9 +136,11 @@
 
       <label for="nuevaPassword">Nueva contraseña</label>
       <input id="nuevaPassword" type="password" formControlName="password" autocomplete="new-password"
-             [class.invalido]="passwordInvalida()" />
-      @if (passwordInvalida()) {
-        <small class="error-campo">Debe tener entre 8 y 72 caracteres.</small>
+             [class.invalido]="errorDePassword()" />
+      @if (errorDePassword(); as mensaje) {
+        <small class="error-campo">{{ mensaje }}</small>
+      } @else {
+        <small class="nota">Entre 8 y 72 caracteres.</small>
       }
 
       @if (errorPassword(); as mensaje) {

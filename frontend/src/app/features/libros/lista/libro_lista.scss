@@ -1,0 +1,31 @@
+// Encabezado, resumen, panel, tabla, segmento e insignias están en src/styles.scss.
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.buscador {
+  flex: 1;
+  min-width: 14rem;
+
+  input {
+    height: 2.5rem;
+  }
+}
+
+.detalle {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.82rem;
+  color: var(--tinta-suave);
+}
+
+.isbn {
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta-suave);
+}

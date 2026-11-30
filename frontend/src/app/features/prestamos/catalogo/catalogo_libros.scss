@@ -1,52 +1,8 @@
-.encabezado {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-
-  h1 {
-    margin: 0;
-    font-family: var(--serif);
-    font-size: 2rem;
-    font-weight: normal;
-  }
-}
-
-.subtitulo {
-  margin: 0.3rem 0 0;
-  color: var(--tinta-suave);
-}
+// Encabezado, buscador, insignias y panel vacío están en src/styles.scss.
 
 .buscador {
-  display: grid;
-  gap: 0.4rem;
   max-width: 32rem;
   margin-bottom: 1.5rem;
-
-  input {
-    width: 100%;
-  }
-}
-
-.duracion {
-  display: grid;
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--linea);
-
-  input {
-    width: 100%;
-  }
-
-  small {
-    color: var(--tinta-suave);
-  }
-}
-
-.ayuda {
-  margin: 0.3rem 0 0;
-  color: var(--tinta-suave);
-  font-size: 0.85rem;
 }
 
 .catalogo {
@@ -58,42 +14,76 @@
 .libro {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 1.25rem;
+  gap: 0.85rem;
+  padding: 1rem;
   border: 1px solid var(--linea);
-  border-radius: 14px;
+  border-radius: var(--radio);
   background: #fff;
+  box-shadow: var(--sombra);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 
+  &:hover {
+    border-color: var(--verde);
+    box-shadow: 0 6px 18px rgb(27 27 27 / 10%);
+    transform: translateY(-2px);
+  }
+
+  .insignia {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+}
+
+.datos {
   h2 {
     margin: 0;
     font-family: var(--serif);
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     font-weight: normal;
-  }
-
-  button {
-    width: 100%;
+    line-height: 1.25;
   }
 }
 
-.autor {
-  margin: 0.4rem 0 0;
+.autor,
+.publicacion {
+  margin: 0.3rem 0 0;
   color: var(--tinta-suave);
+  font-size: 0.9rem;
 }
 
-.disponibilidad {
-  margin: 0;
-  color: var(--verde);
-  font-size: 0.9rem;
+.publicacion {
+  font-size: 0.8rem;
+}
 
-  &.sin-stock {
-    color: var(--error);
+// Tarjetas grises mientras carga
+.esqueleto {
+  min-height: 9rem;
+  border-color: var(--linea-suave);
+  box-shadow: none;
+  background: linear-gradient(90deg, #f1ede6 25%, #faf8f4 50%, #f1ede6 75%);
+  background-size: 200% 100%;
+  animation: brillo 1.2s ease-in-out infinite;
+}
+
+@keyframes brillo {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }
 
-@media (max-width: 600px) {
-  .duracion {
-    align-items: flex-start;
-    flex-direction: column;
+@media (prefers-reduced-motion: reduce) {
+  .libro,
+  .esqueleto {
+    transition: none;
+    animation: none;
+  }
+
+  .libro:hover {
+    transform: none;
   }
 }

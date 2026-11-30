@@ -1,26 +1,32 @@
 <header class="barra">
-  <a routerLink="/" class="marca">Biblioteca Sebana</a>
+  <a routerLink="/" class="marca">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    Biblioteca Sebana
+  </a>
 
-  <nav>
-    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+  <nav aria-label="Principal">
+    <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Catálogo</a>
     @if (esAdmin()) {
-      <a routerLink="/admin/usuarios" routerLinkActive="activo">Usuarios</a>
       <a routerLink="/admin/prestamos" routerLinkActive="activo">Préstamos</a>
       <a routerLink="/admin/libros" routerLinkActive="activo">Libros</a>
-    } @else if (usuario()?.rol === 'USUARIO') {
+      <a routerLink="/admin/usuarios" routerLinkActive="activo">Usuarios</a>
+    } @else if (usuario()) {
       <a routerLink="/mis-prestamos" routerLinkActive="activo">Mis préstamos</a>
     }
   </nav>
 
   <div class="sesion">
     @if (usuario(); as cuenta) {
-      <span>{{ cuenta.nombreCompleto }}</span>
+      <span class="cuenta">
+        <span class="nombre-cuenta">{{ cuenta.nombreCompleto }}</span>
+        <span class="rol-cuenta">{{ etiquetaRol[cuenta.rol] }}</span>
+      </span>
       <button type="button" class="secundario" (click)="salir()">Salir</button>
     } @else {
-      <a class="boton-registro" routerLink="/registro">Crear cuenta</a>
-      <a class="boton-login" routerLink="/login" [queryParams]="{ returnUrl: '/' }">
-        Iniciar sesión
-      </a>
+      <a class="boton secundario" routerLink="/registro">Crear cuenta</a>
+      <a class="boton" routerLink="/login">Iniciar sesión</a>
     }
   </div>
 </header>
@@ -28,3 +34,11 @@
 <main class="contenedor">
   <router-outlet />
 </main>
+
+<footer class="pie-pagina">
+  <div class="pie-contenido">
+    <span class="pie-marca">Biblioteca Sebana</span>
+    <span>Proyecto final · Programación de Aplicaciones en Redes · FP-UNA 2026</span>
+    <span>Anamaria Acevedo y Sebastian Arguello</span>
+  </div>
+</footer>

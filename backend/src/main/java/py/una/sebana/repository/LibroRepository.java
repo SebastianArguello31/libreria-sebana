@@ -22,4 +22,6 @@ public interface LibroRepository extends JpaRepository<Libro, Integer> {
     Optional<Libro> findByIdForUpdate(@Param("id") Integer id);
 
     List<Libro> findAllByActivoTrueOrderByTituloAsc();
+
+    Optional<Libro> findByIdAndActivoTrue(Integer id);
 }

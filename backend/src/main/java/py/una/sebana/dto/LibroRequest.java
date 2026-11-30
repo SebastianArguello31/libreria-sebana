@@ -7,24 +7,28 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record LibroRequest(
-        @NotBlank @Size(max = 200)
+        @NotBlank(message = "El título es obligatorio")
+        @Size(max = 200, message = "El título no puede superar 200 caracteres")
         String titulo,
 
-        @NotBlank @Size(max = 150)
+        @NotBlank(message = "El autor es obligatorio")
+        @Size(max = 150, message = "El autor no puede superar 150 caracteres")
         String autor,
 
-        @Size(max = 20)
+        @Size(max = 20, message = "El ISBN no puede superar 20 caracteres")
         String isbn,
 
-        @Size(max = 120)
+        @Size(max = 120, message = "La editorial no puede superar 120 caracteres")
         String editorial,
 
-        @Min(1) @Max(Short.MAX_VALUE)
+        @Min(value = 1, message = "El año de publicación debe ser mayor a 0")
+        @Max(value = Short.MAX_VALUE, message = "El año de publicación no es válido")
         Short anioPublicacion,
 
-        @Size(max = 5000)
+        @Size(max = 5000, message = "La descripción no puede superar 5000 caracteres")
         String descripcion,
 
-        @NotNull @Min(0)
+        @NotNull(message = "El stock es obligatorio")
+        @Min(value = 0, message = "El stock no puede ser negativo")
         Integer stock
-) {}
+) { }

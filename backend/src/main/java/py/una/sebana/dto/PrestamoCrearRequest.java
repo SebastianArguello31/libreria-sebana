@@ -6,9 +6,12 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 public record PrestamoCrearRequest(
-        @NotNull @Positive
+        @NotNull(message = "El libro es obligatorio")
+        @Positive(message = "El libro no es válido")
         Integer libroId,
 
-        @NotNull @Min(7) @Max(30)
+        @NotNull(message = "La duración es obligatoria")
+        @Min(value = 7, message = "La duración mínima es de 7 días")
+        @Max(value = 30, message = "La duración máxima es de 30 días")
         Integer duracionDias
-) {}
+) { }

@@ -125,6 +125,8 @@ public class PrestamoService {
         return renovar(buscarPrestamoConBloqueo(prestamoId), request);
     }
 
+    // Los cambios sobre entidades administradas por JPA se guardan solos al confirmar la transacción.
+
     @Transactional
     public PrestamoResponse devolver(Integer prestamoId) {
         Prestamo prestamo = buscarPrestamoConBloqueo(prestamoId);
@@ -139,7 +141,7 @@ public class PrestamoService {
         prestamo.marcarDevuelto(LocalDate.now());
         libro.setStock(libro.getStock() + 1);
 
-        return PrestamoResponse.from(prestamoRepository.save(prestamo));
+        return PrestamoResponse.from(prestamo);
     }
 
     @Transactional
@@ -155,8 +157,6 @@ public class PrestamoService {
         Libro libro = buscarLibroConBloqueo(prestamo.getLibro().getId());
         prestamo.anular();
         libro.setStock(libro.getStock() + 1);
-
-        prestamoRepository.save(prestamo);
     }
 
     private PrestamoResponse crearPrestamo(
@@ -212,7 +212,7 @@ public class PrestamoService {
         }
 
         prestamo.renovar(request.duracionTotalDias());
-        return PrestamoResponse.from(prestamoRepository.save(prestamo));
+        return PrestamoResponse.from(prestamo);
     }
 
     private Usuario buscarUsuarioPorEmail(String email) {

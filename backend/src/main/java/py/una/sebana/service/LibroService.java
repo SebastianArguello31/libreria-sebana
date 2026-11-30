@@ -1,11 +1,11 @@
 package py.una.sebana.service;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import py.una.sebana.dto.LibroRequest;
 import py.una.sebana.dto.LibroResponse;
 import py.una.sebana.entity.Libro;
+import py.una.sebana.exception.ConflictoException;
 import py.una.sebana.exception.RecursoNoEncontradoException;
 import py.una.sebana.repository.LibroRepository;
 
@@ -18,6 +18,26 @@ public class LibroService {
     public LibroService(LibroRepository libroRepository) {
         this.libroRepository = libroRepository;
     }
+
+    // ---------- Catálogo público ----------
+
+    @Transactional(readOnly = true)
+    public List<LibroResponse> listarActivos() {
+        return libroRepository.findAllByActivoTrueOrderByTituloAsc()
+                .stream()
+                .map(LibroResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public LibroResponse obtenerActivo(Integer id) {
+        return libroRepository.findByIdAndActivoTrue(id)
+                .map(LibroResponse::from)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "No se encontró el libro con ID " + id));
+    }
+
+    // ---------- Administración ----------
 
     @Transactional(readOnly = true)
     public List<LibroResponse> listar() {
@@ -64,21 +84,18 @@ public class LibroService {
         libro.setDescripcion(normalizarOpcional(request.descripcion()));
         libro.setStock(request.stock());
 
-        return LibroResponse.from(libroRepository.save(libro));
+        // La entidad está administrada por JPA: los cambios se guardan al terminar la transacción
+        return LibroResponse.from(libro);
     }
-
+    
     @Transactional
     public void darDeBaja(Integer id) {
-        cambiarEstado(id, false);
+        buscarLibro(id).setActivo(false);
     }
 
     @Transactional
     public LibroResponse cambiarEstado(Integer id, boolean activo) {
-        Libro libro = libroRepository.findByIdForUpdate(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "No se encontró el libro con ID " + id
-                ));
-
+        Libro libro = buscarLibro(id);
         libro.setActivo(activo);
         return LibroResponse.from(libro);
     }
@@ -86,8 +103,7 @@ public class LibroService {
     private Libro buscarLibro(Integer id) {
         return libroRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "No se encontró el libro con ID " + id
-                ));
+                        "No se encontró el libro con ID " + id));
     }
 
     private void validarIsbnDisponible(String isbn, Integer idActual) {
@@ -100,7 +116,7 @@ public class LibroService {
                 : libroRepository.existsByIsbnAndIdNot(isbn, idActual);
 
         if (duplicado) {
-            throw new DataIntegrityViolationException("El ISBN ya está registrado");
+            throw new ConflictoException("Ya existe un libro con el ISBN " + isbn);
         }
     }
 
@@ -109,13 +125,5 @@ public class LibroService {
             return null;
         }
         return valor.trim();
-    }
-
-    @Transactional(readOnly = true)
-    public List<LibroResponse> listarActivos() {
-        return libroRepository.findAllByActivoTrueOrderByTituloAsc()
-                .stream()
-                .map(LibroResponse::from)
-                .toList();
     }
 }

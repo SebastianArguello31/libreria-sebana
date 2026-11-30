@@ -1,3 +1,4 @@
+<!-- Barra superior -->
 <header class="barra">
   <a routerLink="/" class="marca">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -6,6 +7,7 @@
     Biblioteca Sebana
   </a>
 
+  <!-- Menú: las opciones dependen del rol -->
   <nav aria-label="Principal">
     <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Catálogo</a>
     @if (esAdmin()) {
@@ -17,6 +19,7 @@
     }
   </nav>
 
+  <!-- Usuario conectado o botones para entrar -->
   <div class="sesion">
     @if (usuario(); as cuenta) {
       <span class="cuenta">
@@ -31,10 +34,12 @@
   </div>
 </header>
 
+<!-- Acá se muestra la pantalla de la ruta actual -->
 <main class="contenedor">
   <router-outlet />
 </main>
 
+<!-- Footer -->
 <footer class="pie-pagina">
   <div class="pie-contenido">
     <span class="pie-marca">Biblioteca Sebana</span>

@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Libro, LibroGuardar } from '../models/libro.models';
 
+// CRUD de libros para administradores (/api/admin/libros)
 @Injectable({ providedIn: 'root' })
 export class LibroService {
   private readonly http = inject(HttpClient);
@@ -25,10 +26,12 @@ export class LibroService {
     return this.http.put<Libro>(`${this.url}/${id}`, datos);
   }
 
+  // DELETE: baja lógica, responde 204
   darDeBaja(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
 
+  // PATCH: activar o desactivar (se usa para reactivar)
   cambiarEstado(id: number, activo: boolean): Observable<Libro> {
     return this.http.patch<Libro>(`${this.url}/${id}/estado`, { activo });
   }

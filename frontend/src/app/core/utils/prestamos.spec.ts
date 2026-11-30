@@ -1,6 +1,7 @@
 import { Prestamo } from '../models/prestamo.models';
 import { vencimientoDe } from './prestamos';
 
+// Crea un préstamo de prueba que vence dentro de "dias" días
 function prestamoQueVenceEn(dias: number, estado: Prestamo['estado'] = 'PRESTADO'): Prestamo {
   const hoy = new Date();
   const vence = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + dias));
@@ -21,6 +22,7 @@ function prestamoQueVenceEn(dias: number, estado: Prestamo['estado'] = 'PRESTADO
   };
 }
 
+// Pruebas del cálculo de vencimientos (npm test)
 describe('vencimientoDe', () => {
   it('marca como vencido un préstamo cuya fecha ya pasó', () => {
     expect(vencimientoDe(prestamoQueVenceEn(-1))).toBe('vencido');

@@ -14,6 +14,7 @@
 }
 
 <section class="panel">
+  <!-- Filtros: cada cambio vuelve a consultar al servidor -->
   <form class="filtros" [formGroup]="filtros">
     <div class="buscador">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -35,6 +36,7 @@
     </select>
   </form>
 
+  <!-- Tabla y paginación -->
   @if (resultado(); as r) {
     <div class="tabla-scroll">
       <table [class.cargando]="cargando()">
@@ -128,6 +130,7 @@
   }
 </section>
 
+<!-- Diálogo para restablecer la contraseña -->
 <dialog #dialogoPassword class="dialogo" (close)="usuarioPassword.set(null)">
   @if (usuarioPassword(); as u) {
     <form [formGroup]="passwordForm" (ngSubmit)="guardarPassword()" novalidate>

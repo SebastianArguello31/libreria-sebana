@@ -1,5 +1,6 @@
 // Encabezado, panel vacío e insignias están en src/styles.scss.
 
+// Pestañas con línea inferior
 .pestanas {
   display: flex;
   gap: 0.5rem;
@@ -31,6 +32,7 @@
   gap: 1rem;
 }
 
+// Tarjeta de cada préstamo; si está vencido, borde rojo a la izquierda
 .prestamo {
   display: grid;
   gap: 1.25rem;
@@ -96,6 +98,7 @@
   }
 }
 
+// Formulario de renovación dentro de la tarjeta
 .form-renovacion {
   display: flex;
   align-items: flex-end;

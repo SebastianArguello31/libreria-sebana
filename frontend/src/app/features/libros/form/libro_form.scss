@@ -1,5 +1,6 @@
 // Tarjeta, secciones y campos están en src/styles.scss.
 
+// Campos en dos columnas; los "completos" ocupan toda la fila
 .campos {
   display: grid;
   grid-template-columns: 1fr 1fr;

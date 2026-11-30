@@ -6,6 +6,7 @@
     </div>
   </header>
 
+  <!-- Pestañas: actuales / historial -->
   <div class="pestanas" role="tablist">
     <button
       type="button"
@@ -38,6 +39,7 @@
     <p class="alerta" role="alert">{{ mensaje }}</p>
   }
 
+  <!-- Lista de préstamos -->
   @if (cargando()) {
     <p class="cargando-texto">Cargando préstamos…</p>
   } @else if (prestamosVisibles().length === 0) {

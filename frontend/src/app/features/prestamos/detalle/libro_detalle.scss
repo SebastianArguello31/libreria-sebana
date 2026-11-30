@@ -24,6 +24,7 @@ h1 {
   color: var(--tinta-suave);
 }
 
+// Editorial, año, ISBN y disponibilidad en columnas
 .ficha {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -56,6 +57,7 @@ h1 {
   line-height: 1.6;
 }
 
+// Recuadro para pedir el préstamo
 .solicitud {
   padding: 1.25rem;
   border-radius: var(--radio-sm);

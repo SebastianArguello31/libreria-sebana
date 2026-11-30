@@ -1,6 +1,7 @@
 <main class="pagina">
   <a class="volver" routerLink="/">← Volver al catálogo</a>
 
+  <!-- novalidate: la validación la hace Angular, no el navegador -->
   <form class="contenido" [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
     <h1>Ingresar</h1>
     <p class="ayuda">Biblioteca Sebana</p>

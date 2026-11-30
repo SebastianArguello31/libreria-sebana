@@ -5,12 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, finalize, forkJoin } from 'rxjs';
 import { Usuario } from '../../../core/models/auth.models';
 import { Libro } from '../../../core/models/libro.models';
-import {
-  DIAS_MAXIMOS,
-  DIAS_MINIMOS,
-  ETIQUETA_ESTADO,
-  Prestamo,
-} from '../../../core/models/prestamo.models';
+import { DIAS_MAXIMOS, DIAS_MINIMOS, ETIQUETA_ESTADO, Prestamo, } from '../../../core/models/prestamo.models';
 import { LibroCatalogoService } from '../../../core/services/libro_catalogo.service';
 import { PrestamoService } from '../../../core/services/prestamo.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
@@ -20,6 +15,7 @@ import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type FiltroPrestamos = 'activos' | 'historial' | 'todos';
 
+// Gestión de préstamos del administrador: resumen, préstamo presencial, renovar, devolver y anular
 @Component({
   selector: 'app-admin-prestamos',
   imports: [ReactiveFormsModule, DatePipe],
@@ -44,6 +40,7 @@ export class AdminPrestamos {
   readonly librosDisponibles = computed(() => this.libros().filter((libro) => libro.stock > 0));
 
   readonly filtro = signal<FiltroPrestamos>('activos');
+  // Listas y números del resumen, calculados a partir de todos los préstamos
   readonly activos = computed(() => this.prestamos().filter((p) => p.estado === 'PRESTADO'));
   readonly historial = computed(() => this.prestamos().filter((p) => p.estado !== 'PRESTADO'));
   readonly vencidos = computed(() => this.activos().filter((p) => vencimientoDe(p) === 'vencido').length);
@@ -64,6 +61,7 @@ export class AdminPrestamos {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
 
+  // Formulario de préstamo presencial: lector, libro y duración
   readonly formRegistro = this.fb.group({
     usuarioId: this.fb.control<number | null>(null, Validators.required),
     libroId: this.fb.control<number | null>(null, Validators.required),
@@ -74,6 +72,7 @@ export class AdminPrestamos {
     ]),
   });
 
+  // Formulario de renovación (sus validadores se ajustan a cada préstamo)
   readonly formRenovacion = this.fb.nonNullable.group({
     duracionTotalDias: [DIAS_MINIMOS],
   });
@@ -82,6 +81,7 @@ export class AdminPrestamos {
     this.cargar();
   }
 
+  // Pide préstamos, lectores activos y libros a la vez (forkJoin)
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
@@ -117,6 +117,7 @@ export class AdminPrestamos {
     return mensajeDeValidacion(this.formRegistro.controls[campo]);
   }
 
+  // POST /api/admin/usuarios/{id}/prestamos
   registrarPresencial(): void {
     if (this.formRegistro.invalid) {
       this.formRegistro.markAllAsTouched();
@@ -142,7 +143,7 @@ export class AdminPrestamos {
       });
   }
 
-  /** La nueva duración total debe superar la actual y no pasar de 30 días. */
+  // La nueva duración total debe superar la actual y no pasar de 30 días.
   iniciarRenovacion(prestamo: Prestamo): void {
     const control = this.formRenovacion.controls.duracionTotalDias;
     control.setValidators([
@@ -176,11 +177,13 @@ export class AdminPrestamos {
     );
   }
 
+  // POST /api/admin/prestamos/{id}/devolver
   devolver(prestamo: Prestamo): void {
     if (!confirm(`¿Registrar la devolución de “${prestamo.tituloLibro}”?`)) return;
     this.ejecutar(prestamo, this.prestamosApi.devolver(prestamo.id), 'Devolución registrada.');
   }
 
+  // DELETE /api/admin/prestamos/{id}
   anular(prestamo: Prestamo): void {
     if (!confirm(`¿Anular el préstamo de “${prestamo.tituloLibro}”?`)) return;
     this.ejecutar(prestamo, this.prestamosApi.anular(prestamo.id), 'Préstamo anulado.');

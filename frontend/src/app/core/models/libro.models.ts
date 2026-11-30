@@ -1,3 +1,4 @@
+// Libro tal como lo devuelve la API
 export interface Libro {
   id: number;
   titulo: string;
@@ -11,6 +12,7 @@ export interface Libro {
   creadoEn: string | null;
 }
 
+// Datos que se envían al crear o editar un libro
 export interface LibroGuardar {
   titulo: string;
   autor: string;

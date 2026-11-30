@@ -1,3 +1,4 @@
+// Barra superior fija al hacer scroll
 .barra {
   position: sticky;
   top: 0;
@@ -27,6 +28,7 @@
   }
 }
 
+// Menú principal
 nav {
   display: flex;
   flex: 1;

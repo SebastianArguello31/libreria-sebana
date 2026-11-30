@@ -10,12 +10,14 @@ import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type Campo = 'email' | 'nombreCompleto' | 'password' | 'passwordRepetida';
 
+// Validador del formulario completo: las dos contraseñas deben coincidir
 const passwordsIguales: ValidatorFn = (grupo: AbstractControl): ValidationErrors | null => {
   const password = grupo.get('password')?.value;
   const repetida = grupo.get('passwordRepetida')?.value;
   return password && repetida && password !== repetida ? { noCoinciden: true } : null;
 };
 
+// Registro público: crea una cuenta de socio lector
 @Component({
   selector: 'app-registro',
   imports: [ReactiveFormsModule, RouterLink],
@@ -29,6 +31,7 @@ export class Registro {
 
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
+  // Errores que devuelve la API por campo (por ejemplo, email repetido)
   private readonly erroresServidor = signal<Partial<Record<Campo, string>>>({});
 
   readonly form = this.fb.nonNullable.group(
@@ -41,10 +44,12 @@ export class Registro {
     { validators: passwordsIguales },
   );
 
+  // Al editar cualquier campo se borran los errores que vinieron del servidor
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.erroresServidor.set({}));
   }
 
+  // Crea la cuenta y, si sale bien, entra directamente al catálogo
   registrar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -62,6 +67,7 @@ export class Registro {
       .subscribe({
         next: () => this.router.navigateByUrl('/'),
         error: (err: HttpErrorResponse) => {
+          // 409: el email ya está registrado
           if (err.status === 409) {
             // Email duplicado: se muestra debajo del campo y no como alerta general
             this.erroresServidor.set({ email: err.error?.mensaje ?? 'Ese email ya está registrado.' });
@@ -76,6 +82,7 @@ export class Registro {
       });
   }
 
+  // Primero el error local; si no hay, el que devolvió el servidor
   errorDe(campo: Campo): string | null {
     const control = this.form.controls[campo];
     const local = mensajeDeValidacion(control);

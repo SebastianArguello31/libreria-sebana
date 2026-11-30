@@ -8,6 +8,7 @@ import { mensajeDeError } from '../../../core/utils/errores';
 
 type FiltroEstado = 'todos' | 'activos' | 'inactivos';
 
+// Listado de libros para el administrador, con resumen, búsqueda y filtro por estado
 @Component({
   selector: 'app-libros-lista',
   imports: [RouterLink],
@@ -22,6 +23,7 @@ export class LibrosLista {
   readonly estado = signal<FiltroEstado>('todos');
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
+  // Mensaje que deja el formulario al volver (history.state)
   readonly aviso = signal<string | null>(history.state?.mensaje ?? null);
   readonly procesando = signal<number | null>(null);
 
@@ -30,6 +32,7 @@ export class LibrosLista {
   readonly sinStock = computed(() => this.activos().filter((l) => l.stock === 0).length);
   readonly ejemplares = computed(() => this.activos().reduce((total, l) => total + l.stock, 0));
 
+  // El filtro se hace en el navegador: la lista completa ya está cargada
   readonly filtrados = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
     const estado = this.estado();
@@ -43,10 +46,12 @@ export class LibrosLista {
     });
   });
 
+  // Carga los libros al abrir la pantalla
   constructor() {
     this.cargar();
   }
 
+  // GET /api/admin/libros
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
@@ -62,6 +67,7 @@ export class LibrosLista {
 
   cambiarEstado(libro: Libro): void {
     const activar = !libro.activo;
+    // Pide confirmación antes de cambiar el estado
     if (!confirm(`¿${activar ? 'Activar' : 'Dar de baja'} "${libro.titulo}"?`)) return;
 
     const peticion: Observable<unknown> = activar

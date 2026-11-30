@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { mensajeDeError } from '../../../core/utils/errores';
 import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
+// Pantalla de inicio de sesión
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule, RouterLink],
@@ -18,17 +19,21 @@ export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
 
+  // Ruta a la que se vuelve después del login (?returnUrl=...)
   readonly returnUrl = input<string>();
 
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
+  // Formulario reactivo con las mismas validaciones que el backend
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
     password: ['', [Validators.required, Validators.maxLength(72)]],
   });
 
+  // Envía las credenciales; si son correctas, navega al destino
   ingresar(): void {
     if (this.form.invalid) {
+      // Muestra los errores de todos los campos
       this.form.markAllAsTouched();
       return;
     }
@@ -45,6 +50,7 @@ export class Login {
       });
   }
 
+  // Mensaje de error del campo (o null si está bien)
   errorDe(campo: 'email' | 'password'): string | null {
     return mensajeDeValidacion(this.form.controls[campo]);
   }

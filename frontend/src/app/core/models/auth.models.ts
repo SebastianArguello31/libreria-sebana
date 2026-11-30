@@ -1,3 +1,4 @@
+// Tipos que reflejan los DTOs del backend (mismo nombre de campos que el JSON)
 export type Rol = 'ADMIN' | 'USUARIO';
 
 export interface LoginRequest {
@@ -20,6 +21,7 @@ export interface Usuario {
   creadoEn: string;
 }
 
+// Respuesta del login y del registro: token JWT, vencimiento y datos del usuario
 export interface LoginResponse {
   token: string;
   tipo: string;
@@ -27,6 +29,7 @@ export interface LoginResponse {
   usuario: Usuario;
 }
 
+// Formato de error común de la API; "campos" trae los errores de validación por campo
 export interface ErrorResponse {
   timestamp: string;
   status: number;

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+// Rutas hijas de /admin/usuarios: lista, alta y edición
 export const USUARIOS_ROUTES: Routes = [
   {
     path: '',

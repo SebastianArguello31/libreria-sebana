@@ -13,12 +13,14 @@ import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type Campo = 'email' | 'nombreCompleto' | 'rol' | 'password';
 
+// Tarjetas para elegir el rol
 interface OpcionRol {
   valor: Rol;
   titulo: string;
   descripcion: string;
 }
 
+// Alta y edición de usuarios
 @Component({
   selector: 'app-usuario-form',
   imports: [ReactiveFormsModule, RouterLink, DatePipe],
@@ -33,6 +35,7 @@ export class UsuarioForm implements OnInit {
 
   readonly id = input<string>();
   readonly esEdicion = computed(() => this.id() !== undefined);
+  // Editarse a sí mismo: no se puede cambiar el email ni el rol
   readonly esUnoMismo = computed(() => this.esEdicion() && Number(this.id()) === this.auth.usuario()?.id);
 
   readonly opcionesRol: OpcionRol[] = [
@@ -48,6 +51,7 @@ export class UsuarioForm implements OnInit {
   readonly error = signal<string | null>(null);
   private readonly erroresServidor = signal<Partial<Record<Campo, string>>>({});
 
+  // La contraseña solo se pide al crear; en edición se desactiva
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
     nombreCompleto: ['', [Validators.required, Validators.maxLength(120)]],
@@ -59,6 +63,7 @@ export class UsuarioForm implements OnInit {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.erroresServidor.set({}));
   }
 
+  // En edición, carga el usuario y bloquea los campos que no se pueden cambiar
   ngOnInit(): void {
     if (!this.esEdicion()) return;
 
@@ -84,6 +89,7 @@ export class UsuarioForm implements OnInit {
       });
   }
 
+  // Crea (POST) o actualiza (PUT); getRawValue incluye los campos desactivados
   guardar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

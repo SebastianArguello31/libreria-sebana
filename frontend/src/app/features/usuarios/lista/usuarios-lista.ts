@@ -13,8 +13,10 @@ import { UsuarioService } from '../../../core/services/usuario.service';
 import { mensajeDeError } from '../../../core/utils/errores';
 import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
+// Cantidad de usuarios por página
 const TAMANIO_PAGINA = 10;
 
+// Listado de usuarios con filtros, paginación del servidor y acciones por fila
 @Component({
   selector: 'app-usuarios-lista',
   imports: [ReactiveFormsModule, DatePipe, RouterLink],
@@ -59,6 +61,7 @@ export class UsuariosLista {
     this.cargar();
   }
 
+  // GET /api/usuarios con los filtros y la página actual
   cargar(): void {
     const { texto, rol, activo } = this.filtros.getRawValue();
 
@@ -81,15 +84,18 @@ export class UsuariosLista {
       });
   }
 
+  // Cambia de página y vuelve a consultar
   irAPagina(numero: number): void {
     this.pagina.set(numero);
     this.cargar();
   }
 
+  // "Ana Pérez" → "AP" (avatar de la tabla)
   iniciales(nombre: string): string {
     return nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
   }
 
+  // Activa o desactiva la cuenta; desactivar pide confirmación
   cambiarEstado(u: Usuario): void {
     const activar = !u.activo;
     if (!activar && !confirm(`¿Desactivar a ${u.nombreCompleto}? No va a poder iniciar sesión.`)) {
@@ -112,6 +118,7 @@ export class UsuariosLista {
       });
   }
 
+  // Abre el diálogo nativo <dialog> para restablecer la contraseña
   abrirPassword(u: Usuario): void {
     this.usuarioPassword.set(u);
     this.passwordForm.reset();
@@ -127,6 +134,7 @@ export class UsuariosLista {
     return mensajeDeValidacion(this.passwordForm.controls.password);
   }
 
+  // PUT /api/usuarios/{id}/password
   guardarPassword(): void {
     const u = this.usuarioPassword();
     if (!u) return;

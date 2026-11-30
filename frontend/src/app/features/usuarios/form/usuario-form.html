@@ -28,6 +28,7 @@
 } @else if (cargaFallida()) {
   <p class="alerta" role="alert">{{ error() }}</p>
 } @else {
+  <!-- Formulario dividido en secciones: datos, rol y acceso -->
   <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
     <section class="seccion">
       <div class="seccion-titulo">

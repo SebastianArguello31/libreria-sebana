@@ -6,6 +6,7 @@ import { Libro } from '../../../core/models/libro.models';
 import { LibroCatalogoService } from '../../../core/services/libro_catalogo.service';
 import { mensajeDeError } from '../../../core/utils/errores';
 
+// Catálogo público: lista de libros activos con buscador
 @Component({
   selector: 'app-catalogo-libros',
   imports: [RouterLink],
@@ -20,6 +21,7 @@ export class CatalogoLibros {
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
 
+  // Filtra por título, autor o ISBN mientras se escribe
   readonly librosVisibles = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
     return this.libros().filter((libro) =>
@@ -33,6 +35,7 @@ export class CatalogoLibros {
     this.cargar();
   }
 
+  // GET /api/libros (no requiere sesión)
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);

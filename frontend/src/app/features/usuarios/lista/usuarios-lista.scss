@@ -1,6 +1,7 @@
 // Estilos compartidos (encabezado, panel, tabla, avatar, estado, acciones)
 // en src/styles.scss. Acá solo lo propio de la lista de usuarios.
 
+// Buscador y dos filtros; padding vertical en 0 para que el texto no se corte
 .filtros {
   display: grid;
   grid-template-columns: 1fr 200px 200px;

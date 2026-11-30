@@ -1,3 +1,4 @@
+// Tipos y constantes de préstamos
 export type EstadoPrestamo = 'PRESTADO' | 'DEVUELTO' | 'ANULADO';
 
 export interface Prestamo {
@@ -25,6 +26,7 @@ export interface PrestamoRenovar {
   duracionTotalDias: number;
 }
 
+// Texto que se muestra en pantalla para cada estado
 export const ETIQUETA_ESTADO: Record<EstadoPrestamo, string> = {
   PRESTADO: 'En préstamo',
   DEVUELTO: 'Devuelto',

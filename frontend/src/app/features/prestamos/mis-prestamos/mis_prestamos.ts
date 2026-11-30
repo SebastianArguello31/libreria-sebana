@@ -3,12 +3,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
-import {
-  DIAS_MAXIMOS,
-  DIAS_MINIMOS,
-  ETIQUETA_ESTADO,
-  Prestamo,
-} from '../../../core/models/prestamo.models';
+import { DIAS_MAXIMOS, DIAS_MINIMOS, ETIQUETA_ESTADO, Prestamo, } from '../../../core/models/prestamo.models';
 import { PrestamoService } from '../../../core/services/prestamo.service';
 import { mensajeDeError } from '../../../core/utils/errores';
 import { ETIQUETA_VENCIMIENTO, vencimientoDe } from '../../../core/utils/prestamos';
@@ -16,6 +11,7 @@ import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type VistaPrestamos = 'actuales' | 'historial';
 
+// Préstamos del socio lector: actuales e historial, con opción de renovar
 @Component({
   selector: 'app-mis-prestamos',
   imports: [ReactiveFormsModule, DatePipe],
@@ -34,6 +30,7 @@ export class MisPrestamos {
   readonly vista = signal<VistaPrestamos>('actuales');
   readonly actuales = signal<Prestamo[]>([]);
   readonly historial = signal<Prestamo[]>([]);
+  // Lista que se muestra según la pestaña elegida
   readonly prestamosVisibles = computed(() =>
     this.vista() === 'actuales' ? this.actuales() : this.historial(),
   );
@@ -52,6 +49,7 @@ export class MisPrestamos {
     this.cargar();
   }
 
+  // Pide las dos listas a la vez y espera a que lleguen ambas (forkJoin)
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
@@ -77,7 +75,7 @@ export class MisPrestamos {
     this.prestamoSeleccionado.set(null);
   }
 
-  /** La nueva duración total debe superar la actual y no pasar de 30 días. */
+  // La nueva duración total debe superar la actual y no pasar de 30 días.
   iniciarRenovacion(prestamo: Prestamo): void {
     const control = this.form.controls.duracionTotalDias;
     control.setValidators([
@@ -96,6 +94,7 @@ export class MisPrestamos {
     return mensajeDeValidacion(this.form.controls.duracionTotalDias);
   }
 
+  // PUT /api/prestamos/{id}/renovar
   renovar(): void {
     const prestamo = this.prestamoSeleccionado();
     if (!prestamo) return;

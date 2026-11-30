@@ -5,12 +5,14 @@
   margin-bottom: 1.5rem;
 }
 
+// Grilla de tarjetas que se adapta al ancho de la pantalla
 .catalogo {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 1rem;
 }
 
+// Cada tarjeta es un enlace al detalle del libro
 .libro {
   display: flex;
   flex-direction: column;

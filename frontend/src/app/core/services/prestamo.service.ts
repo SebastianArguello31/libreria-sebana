@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Prestamo, PrestamoCrear, PrestamoRenovar } from '../models/prestamo.models';
 
+// Préstamos del lector (/api/prestamos) y gestión del administrador (/api/admin/prestamos)
 @Injectable({ providedIn: 'root' })
 export class PrestamoService {
   private readonly http = inject(HttpClient);
@@ -11,6 +12,7 @@ export class PrestamoService {
   private readonly url = `${this.apiUrl}/prestamos`;
   private readonly adminUrl = `${this.apiUrl}/admin/prestamos`;
 
+  // --- Lector: sus propios préstamos ---
   solicitar(datos: PrestamoCrear): Observable<Prestamo> {
     return this.http.post<Prestamo>(this.url, datos);
   }
@@ -27,6 +29,7 @@ export class PrestamoService {
     return this.http.put<Prestamo>(`${this.url}/${id}/renovar`, datos);
   }
 
+  // --- Administrador ---
   listarTodos(): Observable<Prestamo[]> {
     return this.http.get<Prestamo[]>(this.adminUrl);
   }
@@ -43,6 +46,7 @@ export class PrestamoService {
     return this.http.post<Prestamo>(`${this.adminUrl}/${id}/devolver`, {});
   }
 
+  // DELETE: anula el préstamo (baja lógica) y repone el stock
   anular(id: number): Observable<void> {
     return this.http.delete<void>(`${this.adminUrl}/${id}`);
   }

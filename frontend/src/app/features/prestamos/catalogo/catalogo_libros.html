@@ -6,6 +6,7 @@
     </div>
   </header>
 
+  <!-- Buscador -->
   <div class="buscador">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <circle cx="11" cy="11" r="7" />
@@ -24,6 +25,7 @@
     <p class="alerta" role="alert">{{ mensaje }}</p>
   }
 
+  <!-- Estados: cargando, catálogo vacío, sin resultados o lista de libros -->
   @if (cargando()) {
     <div class="catalogo" aria-hidden="true">
       @for (i of [1, 2, 3, 4, 5, 6]; track i) {

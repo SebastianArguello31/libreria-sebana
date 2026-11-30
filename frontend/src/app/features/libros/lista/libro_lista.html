@@ -6,6 +6,7 @@
   <a class="boton" routerLink="/admin/libros/nuevo">+ Nuevo libro</a>
 </header>
 
+<!-- Números del resumen -->
 <div class="resumen">
   <div class="dato"><strong>{{ libros().length }}</strong><span>Libros registrados</span></div>
   <div class="dato"><strong>{{ activos().length }}</strong><span>En el catálogo</span></div>
@@ -20,6 +21,7 @@
   <p class="alerta" role="alert">{{ mensaje }}</p>
 }
 
+<!-- Buscador, filtro y tabla -->
 <section class="panel">
   <div class="filtros">
     <div class="buscador">
@@ -43,6 +45,7 @@
     </div>
   </div>
 
+  <!-- Tabla de libros -->
   <div class="tabla-scroll">
     <table [class.cargando]="cargando()">
       <thead>

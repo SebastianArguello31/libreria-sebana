@@ -10,6 +10,7 @@
     </button>
   </header>
 
+  <!-- Números del resumen -->
   <div class="resumen">
     <div class="dato"><strong>{{ activos().length }}</strong><span>Préstamos activos</span></div>
     <div class="dato" [class.alerta-dato]="vencidos() > 0"><strong>{{ vencidos() }}</strong><span>Vencidos</span></div>
@@ -17,6 +18,7 @@
     <div class="dato"><strong>{{ historial().length }}</strong><span>Devueltos o anulados</span></div>
   </div>
 
+  <!-- Formulario de préstamo presencial -->
   @if (mostrandoRegistro()) {
     <form class="panel formulario" [formGroup]="formRegistro" (ngSubmit)="registrarPresencial()" novalidate>
       <h2>Registrar préstamo presencial</h2>
@@ -89,6 +91,7 @@
     <p class="alerta" role="alert">{{ mensaje }}</p>
   }
 
+  <!-- Filtro: activos / historial / todos -->
   <div class="segmento filtros" role="group" aria-label="Filtrar préstamos">
     <button type="button" [class.activo]="filtro() === 'activos'" (click)="cambiarFiltro('activos')">
       Activos ({{ activos().length }})
@@ -101,6 +104,7 @@
     </button>
   </div>
 
+  <!-- Tabla de préstamos -->
   @if (cargando() && prestamos().length === 0) {
     <p class="cargando-texto">Cargando préstamos…</p>
   } @else {

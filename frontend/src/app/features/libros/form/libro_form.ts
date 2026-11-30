@@ -9,7 +9,7 @@ import { mensajeDeValidacion } from '../../../core/utils/validacion';
 
 type Campo = 'titulo' | 'autor' | 'isbn' | 'editorial' | 'anioPublicacion' | 'descripcion' | 'stock';
 
-/** Alta (/admin/libros/nuevo) y edición (/admin/libros/:id) de libros. */
+// Alta (/admin/libros/nuevo) y edición (/admin/libros/:id) de libros.
 @Component({
   selector: 'app-libro-form',
   imports: [ReactiveFormsModule, RouterLink],
@@ -29,6 +29,7 @@ export class LibroForm implements OnInit {
   readonly error = signal<string | null>(null);
   private readonly erroresServidor = signal<Partial<Record<Campo, string>>>({});
 
+  // Mismas reglas que LibroRequest en el backend (Bean Validation)
   readonly form = this.fb.group({
     titulo: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
     autor: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(150)]),
@@ -39,6 +40,7 @@ export class LibroForm implements OnInit {
     stock: this.fb.nonNullable.control(1, [Validators.required, Validators.min(0)]),
   });
 
+  // En edición, carga el libro y completa el formulario
   ngOnInit(): void {
     if (!this.esEdicion()) return;
 
@@ -61,6 +63,7 @@ export class LibroForm implements OnInit {
       });
   }
 
+  // Crea (POST) o actualiza (PUT) según si hay id
   guardar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -97,6 +100,7 @@ export class LibroForm implements OnInit {
     });
   }
 
+  // Primero el error local; si no hay, el que devolvió el servidor
   errorDe(campo: Campo): string | null {
     const control = this.form.controls[campo];
     return mensajeDeValidacion(control) ?? this.erroresServidor()[campo] ?? null;

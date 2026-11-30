@@ -1,3 +1,4 @@
+<!-- Ruta de navegación: Libros / Nuevo o Editar -->
 <nav class="migas" aria-label="Ruta">
   <a routerLink="/admin/libros">Libros</a>
   <span aria-hidden="true">/</span>
@@ -16,6 +17,7 @@
 } @else if (cargaFallida()) {
   <p class="alerta" role="alert">{{ error() }}</p>
 } @else {
+  <!-- Formulario dividido en secciones -->
   <form class="tarjeta" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
     <section class="seccion">
       <div class="seccion-titulo">
@@ -107,6 +109,7 @@
       <p class="alerta" role="alert">{{ mensaje }}</p>
     }
 
+    <!-- Botones -->
     <footer class="acciones">
       <a class="boton secundario" routerLink="/admin/libros">Cancelar</a>
       <button type="submit" [disabled]="guardando()">

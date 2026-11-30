@@ -2,23 +2,29 @@ spring:
   application:
     name: sebana-api
 
+  # Lee las variables (DB_URL, JWT_SECRET, ...) desde backend/.env
   config:
     import: optional:file:.env[.properties]
 
+  # Conexión a PostgreSQL
   datasource:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
 
+  # Las tablas las crea Flyway; Hibernate solo valida que coincidan con las entidades.
+  # open-in-view: false evita que la conexión a la base quede abierta mientras se arma la respuesta JSON.
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
 
+  # Migraciones versionadas en src/main/resources/db/migration (V1, V2, ...).
   flyway:
     enabled: true
     validate-migration-naming: true
 
+  # Formato estable del JSON de las páginas y tamaño máximo permitido (?size=)
   data:
     web:
       pageable:
@@ -27,12 +33,16 @@ spring:
 server:
   port: 8080
 
+# Propiedades propias de la aplicación (ver config/AppProperties.java)
 app:
   jwt:
     secret: ${JWT_SECRET}
+    # Tiempo de vida del token
     expiration: 2h
+  # Único origen autorizado: el frontend
   cors:
     allowed-origin: ${CORS_ORIGIN:http://localhost:4200}
+  # Contraseñas de los usuarios de prueba que crea DataInitializer
   seed:
     admin-password: ${ADMIN_PASSWORD}
     usuario-password: ${USUARIO_PASSWORD}

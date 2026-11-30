@@ -4,6 +4,11 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
+/**
+ * Entidad JPA de la tabla {@code prestamos} (migración V3).
+ * Relaciona un {@link Usuario} con un {@link Libro} (dos relaciones N:1). La base también
+ * valida las reglas con CHECK: duración entre 7 y 30 días y fechas coherentes con el estado.
+ */
 @Entity
 @Table(name = "prestamos")
 public class Prestamo {
@@ -11,6 +16,7 @@ public class Prestamo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    // LAZY: el usuario se carga solo cuando se lo necesita (evita consultas de más)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
@@ -19,6 +25,7 @@ public class Prestamo {
     @JoinColumn(name = "libro_id", nullable = false)
     private Libro libro;
 
+    // Duración total en días desde fechaPrestamo (se actualiza al renovar)
     @Column(name = "duracion_dias", nullable = false)
     private Short duracionDias;
 
@@ -31,6 +38,7 @@ public class Prestamo {
     @Column(name = "fecha_devolucion")
     private LocalDate fechaDevolucion;
 
+    // Se guarda el nombre del enum ("PRESTADO") y no su posición, que cambiaría si se reordena
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EstadoPrestamo estado = EstadoPrestamo.PRESTADO;
@@ -43,6 +51,7 @@ public class Prestamo {
         // Constructor requerido por JPA
     }
 
+    /** Crea un préstamo que empieza hoy y vence dentro de {@code duracionDias} días. */
     public Prestamo(Usuario usuario, Libro libro, int duracionDias) {
         this.usuario = usuario;
         this.libro = libro;
@@ -62,16 +71,19 @@ public class Prestamo {
     public EstadoPrestamo getEstado() { return estado; }
     public OffsetDateTime getCreadoEn() { return creadoEn; }
 
+    /** Extiende el préstamo: la nueva duración se cuenta desde la fecha original. */
     public void renovar(int nuevaDuracionTotalDias) {
         this.duracionDias = (short) nuevaDuracionTotalDias;
         this.fechaVencimiento = this.fechaPrestamo.plusDays(nuevaDuracionTotalDias);
     }
 
+    /** Marca el préstamo como devuelto en la fecha indicada. */
     public void marcarDevuelto(LocalDate fechaDevolucion) {
         this.fechaDevolucion = fechaDevolucion;
         this.estado = EstadoPrestamo.DEVUELTO;
     }
 
+    /** Cancela el préstamo sin borrarlo (queda en el historial). */
     public void anular() {
         this.estado = EstadoPrestamo.ANULADO;
     }

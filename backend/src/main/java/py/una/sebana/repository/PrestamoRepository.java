@@ -14,7 +14,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+/** Acceso a datos de préstamos. */
 public interface PrestamoRepository extends JpaRepository<Prestamo, Integer> {
+    /**
+     * {@code @EntityGraph} trae usuario y libro en la misma consulta (JOIN) y evita el
+     * problema N+1: una consulta extra por cada préstamo al armar la respuesta.
+     */
     @EntityGraph(attributePaths = {"usuario", "libro"})
     List<Prestamo> findAllByOrderByFechaPrestamoDescIdDesc();
 
@@ -30,10 +35,13 @@ public interface PrestamoRepository extends JpaRepository<Prestamo, Integer> {
             Collection<EstadoPrestamo> estados
     );
 
+    // Lee el préstamo bloqueando la fila para que dos operaciones no lo modifiquen a la vez.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Prestamo p WHERE p.id = :id")
     Optional<Prestamo> findByIdForUpdate(@Param("id") Integer id);
 
+     // Fecha de vencimiento más próxima entre los préstamos activos de un libro.
+     // Se usa para avisar desde cuándo podría haber un ejemplar libre.
     @Query("""
             SELECT MIN(p.fechaVencimiento)
             FROM Prestamo p

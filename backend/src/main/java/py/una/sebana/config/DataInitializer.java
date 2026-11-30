@@ -11,6 +11,12 @@ import py.una.sebana.entity.Usuario;
 import py.una.sebana.repository.RolRepository;
 import py.una.sebana.repository.UsuarioRepository;
 
+/**
+ * Crea los usuarios de prueba (un administrador y un lector) al iniciar la aplicación.
+ * Implementa {@link CommandLineRunner}: Spring ejecuta {@link #run} una vez que el contexto
+ * está listo y Flyway ya creó las tablas. Si los usuarios ya existen no hace nada, así que
+ * se puede reiniciar el backend sin duplicar datos.
+ */
 @Component
 public class DataInitializer implements CommandLineRunner {
 
@@ -38,6 +44,8 @@ public class DataInitializer implements CommandLineRunner {
         crearSiNoExiste("lector@sebana.com", props.seed().usuarioPassword(), "Lector de Prueba", Rol.USUARIO);
     }
 
+    // Crea el usuario solo si su email todavía no está registrado.
+    // La contraseña se guarda hasheada con BCrypt, nunca en texto plano.
     private void crearSiNoExiste(String email, String password, String nombreCompleto, String nombreRol) {
         if (usuarioRepository.existsByEmail(email)) {
             return;

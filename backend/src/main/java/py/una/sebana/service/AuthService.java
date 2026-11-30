@@ -19,6 +19,7 @@ import py.una.sebana.security.TokenService;
 import py.una.sebana.entity.Usuario;
 import py.una.sebana.entity.Rol;
 
+/** Lógica de autenticación: login, registro público y cambio de contraseña propia. */
 @Service
 public class AuthService {
     private final AuthenticationManager authenticationManager;
@@ -37,6 +38,8 @@ public class AuthService {
         this.usuarioService = usuarioService;
     }
 
+     // Registro público: crea la cuenta siempre con rol USUARIO (el cliente no puede elegirlo)
+     // y luego inicia sesión para devolver el token directamente.
     @Transactional
     public LoginResponse registrar(RegistroRequest request) {
         UsuarioCrearRequest alta = new UsuarioCrearRequest(
@@ -50,6 +53,8 @@ public class AuthService {
         return login(new LoginRequest(request.email(), request.password()));
     }
 
+     // Verifica las credenciales con el AuthenticationManager (BCrypt). Si son incorrectas,
+     // lanza AuthenticationException, que GlobalExceptionHandler convierte en 401.
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
         Authentication auth = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password()));
@@ -66,6 +71,8 @@ public class AuthService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado: " + email));
     }
 
+     // Cambia la contraseña propia. Exige la actual y que la nueva sea distinta.
+     // No hace falta save(): la entidad está administrada y se guarda al cerrar la transacción.
     @Transactional
     public void cambiarPassword(String email, PasswordCambiarRequest request) {
         Usuario usuario = usuarioRepository.findByEmail(email)

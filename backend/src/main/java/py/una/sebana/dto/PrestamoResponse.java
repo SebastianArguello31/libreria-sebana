@@ -6,6 +6,10 @@ import py.una.sebana.entity.Prestamo;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
+/**
+ * Préstamo con los datos del lector y del libro ya incluidos (nombre, email, título),
+ * para que el frontend muestre la tabla sin hacer peticiones adicionales.
+ */
 public record PrestamoResponse(
         Integer id,
         Integer usuarioId,
@@ -21,6 +25,8 @@ public record PrestamoResponse(
         EstadoPrestamo estado,
         OffsetDateTime creadoEn
 ) {
+     // Convierte la entidad en DTO. Debe llamarse dentro de una transacción, porque usuario y
+     // libro se cargan de forma diferida (LAZY).
     public static PrestamoResponse from(Prestamo prestamo) {
         return new PrestamoResponse(
                 prestamo.getId(),

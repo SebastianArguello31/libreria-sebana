@@ -26,6 +26,11 @@ import py.una.sebana.dto.UsuarioResponse;
 import py.una.sebana.dto.PasswordCambiarRequest;
 import py.una.sebana.service.AuthService;
 
+/**
+ * Endpoints de autenticación: login, registro público y datos de la cuenta propia.
+ * Los controllers solo reciben la petición, validan el DTO con {@code @Valid} y delegan
+ * en la capa de servicio; no contienen lógica de negocio.
+ */
 @RestController
 @RequestMapping("/api/auth")
 @Tag(name = "Autenticación", description = "Inicio de sesión y datos del usuario autenticado")
@@ -36,6 +41,7 @@ public class AuthController {
         this.authService = authService;
     }
 
+    // POST /api/auth/login -> 200 con el token, o 401 si las credenciales son incorrectas.
     @PostMapping("/login")
     @SecurityRequirements
     @Operation(summary = "Iniciar sesión", description = "Valida email y contraseña y devuelve un JWT válido por 2 horas.")
@@ -50,6 +56,7 @@ public class AuthController {
         return authService.login(request);
     }
 
+    //POST /api/auth/registro -> 201: crea un socio lector y devuelve el token, igual que el login.
     @PostMapping("/registro")
     @SecurityRequirements
     @Operation(summary = "Registrarse",
@@ -65,6 +72,8 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.registrar(request));
     }
 
+    // GET /api/auth/me → datos del usuario autenticado.
+    // El email se toma del "subject" del JWT con {@code @AuthenticationPrincipal}.
     @GetMapping("/me")
     @Operation(summary = "Usuario actual", description = "Devuelve los datos del usuario dueño del token.")
     @ApiResponses({
@@ -76,6 +85,7 @@ public class AuthController {
         return authService.buscarPorEmail(jwt.getSubject());
     }
 
+    // PUT /api/auth/me/password -> 204: cambia la contraseña propia validando la actual.
     @PutMapping("/me/password")
     @Operation(summary = "Cambiar mi contraseña", description = "Requiere la contraseña actual.")
     @ApiResponses({

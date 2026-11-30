@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/** Datos del registro público. El rol no se envía: siempre se crea como USUARIO. */
 public record RegistroRequest(
         @NotBlank(message = "El email es obligatorio")
         @Email(message = "El email no tiene un formato válido")

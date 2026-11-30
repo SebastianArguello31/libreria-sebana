@@ -21,6 +21,14 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+/**
+ * Reglas de negocio de los préstamos.
+ * - Solo se presta un libro activo, con stock y a un usuario activo.
+ * - La duración va de 7 a 30 días; al renovar la nueva duración total debe ser mayor.
+ * - Prestar descuenta 1 del stock; devolver o anular lo repone.
+ * Para que dos operaciones simultáneas no dejen el stock en un valor incorrecto, el libro
+ * y el préstamo se leen con bloqueo pesimista (SELECT ... FOR UPDATE).
+ */
 @Service
 public class PrestamoService {
     private final PrestamoRepository prestamoRepository;
@@ -50,6 +58,7 @@ public class PrestamoService {
         return PrestamoResponse.from(buscarPrestamo(id));
     }
 
+    // Préstamo solicitado por el propio usuario: se identifica por el email de su token.
     @Transactional
     public PrestamoResponse crearParaUsuario(
             String emailAutenticado,
@@ -59,6 +68,7 @@ public class PrestamoService {
         return crearPrestamo(usuario, request);
     }
 
+    //Préstamo presencial: el administrador indica para qué usuario es.
     @Transactional
     public PrestamoResponse crearParaAdmin(
             Integer usuarioId,
@@ -99,6 +109,7 @@ public class PrestamoService {
                 .toList();
     }
 
+     // Renovación hecha por el dueño del préstamo. Si el préstamo es de otra persona se lanza AccessDeniedException (403).
     @Transactional
     public PrestamoResponse renovarMio(
             String emailAutenticado,
@@ -127,6 +138,7 @@ public class PrestamoService {
 
     // Los cambios sobre entidades administradas por JPA se guardan solos al confirmar la transacción.
 
+    // Registra la devolución con fecha de hoy y repone el ejemplar en el stock.
     @Transactional
     public PrestamoResponse devolver(Integer prestamoId) {
         Prestamo prestamo = buscarPrestamoConBloqueo(prestamoId);
@@ -144,6 +156,7 @@ public class PrestamoService {
         return PrestamoResponse.from(prestamo);
     }
 
+    // Anula un préstamo activo y repone el ejemplar en el stock.
     @Transactional
     public void anular(Integer prestamoId) {
         Prestamo prestamo = buscarPrestamoConBloqueo(prestamoId);
@@ -159,6 +172,7 @@ public class PrestamoService {
         libro.setStock(libro.getStock() + 1);
     }
 
+     // Lógica común para crear un préstamo: valida usuario, libro y stock, descuenta un ejemplar y guarda el préstamo.
     private PrestamoResponse crearPrestamo(
             Usuario usuario,
             PrestamoCrearRequest request
@@ -183,6 +197,7 @@ public class PrestamoService {
             throw new ConflictoException(mensajeSinDisponibilidad(libro));
         }
 
+        // Toma un ejemplar; el bloqueo de la fila garantiza que no se preste dos veces el mismo
         libro.setStock(libro.getStock() - 1);
 
         Prestamo prestamo = new Prestamo(
@@ -194,6 +209,7 @@ public class PrestamoService {
         return PrestamoResponse.from(prestamoRepository.save(prestamo));
     }
 
+    // Solo se renuevan préstamos activos y la nueva duración total debe superar la actual.
     private PrestamoResponse renovar(
             Prestamo prestamo,
             PrestamoActualizarRequest request
@@ -243,6 +259,7 @@ public class PrestamoService {
                 ));
     }
 
+    // Mensaje de "sin stock" que, si se puede, indica la próxima fecha probable de devolución.
     private String mensajeSinDisponibilidad(Libro libro) {
         return prestamoRepository.buscarProximaFechaDisponible(
                         libro.getId(),

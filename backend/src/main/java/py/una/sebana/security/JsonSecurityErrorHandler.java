@@ -12,6 +12,12 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.time.Instant;
 
+/**
+ * Respuestas JSON para los errores que ocurren en el filtro de seguridad, antes de llegar
+ * a los controllers (por eso GlobalExceptionHandler no los ve).
+ *   - 401: falta el token, es inválido o venció.
+ *   - 403: el token es válido pero el rol no alcanza.
+ */
 @Component
 public class JsonSecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 

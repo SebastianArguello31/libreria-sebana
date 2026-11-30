@@ -22,6 +22,11 @@ import py.una.sebana.service.UsuarioService;
 
 import java.net.URI;
 
+/**
+ * CRUD de usuarios, solo para administradores.
+ * El email del administrador que hace la petición (subject del JWT) se pasa al servicio
+ * para aplicar reglas como "no podés desactivarte a vos mismo".
+ */
 @RestController
 @RequestMapping("/api/usuarios")
 @PreAuthorize("hasRole('ADMIN')")
@@ -39,6 +44,8 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
+    // GET -> página de usuarios con filtros opcionales.
+    // Ejemplo: /api/usuarios?texto=ana&rol=USUARIO&activo=true&page=0&size=10
     @GetMapping
     @Operation(summary = "Listar usuarios", description = "Filtra por texto (nombre o email), rol y estado. Todos los filtros son opcionales.")
     public Page<UsuarioResponse> listar(
@@ -49,6 +56,7 @@ public class UsuarioController {
         return usuarioService.listar(texto, rol, activo, pageable);
     }
 
+    // GET /{id} -> 200 con el usuario, o 404.
     @GetMapping("/{id}")
     @Operation(summary = "Obtener usuario")
     @ApiResponse(responseCode = "404", description = "No existe el usuario",
@@ -57,6 +65,8 @@ public class UsuarioController {
         return usuarioService.obtener(id);
     }
 
+    // POST -> 201 con el usuario creado y la cabecera Location apuntando al nuevo recurso
+    // (por ejemplo /api/usuarios/7).
     @PostMapping
     @Operation(summary = "Crear usuario")
     @ApiResponses({
@@ -73,6 +83,7 @@ public class UsuarioController {
         return ResponseEntity.created(location).body(creado);
     }
 
+    // PUT /{id} -> 200: edita email, nombre y rol.
     @PutMapping("/{id}")
     @Operation(summary = "Editar usuario", description = "Modifica email, nombre y rol. No cambia la contraseña ni el estado.")
     @ApiResponses({
@@ -89,6 +100,7 @@ public class UsuarioController {
         return usuarioService.actualizar(id, request, jwt.getSubject());
     }
 
+    // PATCH /{id}/estado -> 200: activa o desactiva la cuenta (baja lógica).
     @PatchMapping("/{id}/estado")
     @Operation(summary = "Activar o desactivar usuario", description = "Un usuario desactivado no puede iniciar sesión.")
     @ApiResponses({
@@ -103,6 +115,7 @@ public class UsuarioController {
         return usuarioService.cambiarEstado(id, request.activo(), jwt.getSubject());
     }
 
+    // PUT /{id}/password -> 204: el administrador asigna una contraseña nueva.
     @PutMapping("/{id}/password")
     @Operation(summary = "Restablecer contraseña", description = "El administrador asigna una contraseña nueva sin conocer la anterior.")
     @ApiResponses({

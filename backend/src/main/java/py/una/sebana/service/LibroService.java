@@ -11,6 +11,12 @@ import py.una.sebana.repository.LibroRepository;
 
 import java.util.List;
 
+/**
+ * Lógica de negocio de libros: catálogo público y administración.
+ * {@code @Transactional(readOnly = true)} en las consultas le indica a Hibernate que no
+ * habrá cambios. En las operaciones de escritura, las modificaciones sobre entidades
+ * administradas se guardan solas al confirmar la transacción (dirty checking).
+ */
 @Service
 public class LibroService {
     private final LibroRepository libroRepository;
@@ -29,6 +35,7 @@ public class LibroService {
                 .toList();
     }
 
+    // Detalle para el catálogo: un libro dado de baja se trata como inexistente (404).
     @Transactional(readOnly = true)
     public LibroResponse obtenerActivo(Integer id) {
         return libroRepository.findByIdAndActivoTrue(id)
@@ -52,6 +59,7 @@ public class LibroService {
         return LibroResponse.from(buscarLibro(id));
     }
 
+    // Crea un libro. Los campos opcionales vacíos se guardan como null.
     @Transactional
     public LibroResponse crear(LibroRequest request) {
         String isbn = normalizarOpcional(request.isbn());
@@ -88,11 +96,13 @@ public class LibroService {
         return LibroResponse.from(libro);
     }
     
+    // Baja lógica: el libro deja de mostrarse y prestarse, pero conserva su historial de préstamos.
     @Transactional
     public void darDeBaja(Integer id) {
         buscarLibro(id).setActivo(false);
     }
 
+    // Activa o desactiva un libro (desde el admin se usa para reactivarlo).
     @Transactional
     public LibroResponse cambiarEstado(Integer id, boolean activo) {
         Libro libro = buscarLibro(id);
@@ -106,6 +116,8 @@ public class LibroService {
                         "No se encontró el libro con ID " + id));
     }
 
+     // El ISBN es opcional, pero si se informa no puede repetirse.
+     // Al editar, se excluye el propio libro de la búsqueda.
     private void validarIsbnDisponible(String isbn, Integer idActual) {
         if (isbn == null) {
             return;
@@ -120,6 +132,7 @@ public class LibroService {
         }
     }
 
+    // Convierte textos vacíos en null y quita espacios sobrantes.
     private String normalizarOpcional(String valor) {
         if (valor == null || valor.isBlank()) {
             return null;

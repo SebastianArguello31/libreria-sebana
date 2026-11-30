@@ -3,6 +3,7 @@ package py.una.sebana.dto;
 import py.una.sebana.entity.Usuario;
 import java.time.OffsetDateTime;
 
+/** Datos públicos de un usuario. Nunca incluye el hash de la contraseña. */
 public record UsuarioResponse(
         Integer id,
         String email,

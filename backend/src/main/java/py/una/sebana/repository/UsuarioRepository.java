@@ -10,7 +10,12 @@ import py.una.sebana.entity.Usuario;
 
 import java.util.Optional;
 
+/**
+ * Acceso a datos de usuarios. Extiende {@code JpaSpecificationExecutor} para armar
+ * filtros dinámicos con {@link UsuarioSpecs}.
+ */
 public interface UsuarioRepository extends JpaRepository<Usuario, Integer>, JpaSpecificationExecutor<Usuario> {
+    // Traen el rol en la misma consulta porque casi siempre se necesita (respuesta y seguridad)
     @EntityGraph(attributePaths = "rol")
     Optional<Usuario> findByEmail(String email);
 
@@ -24,5 +29,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer>, JpaS
 
     boolean existsByEmailAndIdNot(String email, Integer id);
 
+    // Cuenta administradores activos: no se permite dejar el sistema sin ninguno
     long countByRol_NombreAndActivoTrue(String nombreRol);
 }

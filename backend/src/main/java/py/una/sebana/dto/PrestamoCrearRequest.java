@@ -5,6 +5,10 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+/**
+ * Datos para crear un préstamo: qué libro y por cuántos días (de 7 a 30).
+ * El usuario no viene acá: sale del token o de la URL (préstamo presencial).
+ */
 public record PrestamoCrearRequest(
         @NotNull(message = "El libro es obligatorio")
         @Positive(message = "El libro no es válido")

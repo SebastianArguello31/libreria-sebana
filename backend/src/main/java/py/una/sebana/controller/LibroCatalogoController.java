@@ -12,6 +12,10 @@ import py.una.sebana.service.LibroService;
 
 import java.util.List;
 
+/**
+ * Catálogo público de libros: no requiere token (ver SecurityConfig).
+ * Solo expone libros activos; los dados de baja no aparecen.
+ */
 @RestController
 @RequestMapping("/api/libros")
 @SecurityRequirements
@@ -23,12 +27,14 @@ public class LibroCatalogoController {
         this.libroService = libroService;
     }
 
+    // GET /api/libros -> 200 con los libros activos ordenados por título.
     @GetMapping
     @Operation(summary = "Listar libros del catálogo", description = "Solo libros activos, ordenados por título.")
     public List<LibroResponse> listarActivos() {
         return libroService.listarActivos();
     }
 
+    // GET /api/libros/{id} -> 200 con el detalle, o 404 si no existe o está dado de baja.
     @GetMapping("/{id}")
     @Operation(summary = "Ver detalle de un libro", description = "Devuelve 404 si no existe o fue dado de baja.")
     public LibroResponse obtener(@PathVariable Integer id) {

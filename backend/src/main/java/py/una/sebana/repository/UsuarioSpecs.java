@@ -3,6 +3,10 @@ package py.una.sebana.repository;
 import org.springframework.data.jpa.domain.Specification;
 import py.una.sebana.entity.Usuario;
 
+/**
+ * Filtros dinámicos para el listado de usuarios (Specification de JPA).
+ * Cada filtro se agrega solo si viene con valor; sin filtros devuelve todos.
+ */
 public final class UsuarioSpecs {
     private UsuarioSpecs() { }
 

@@ -15,11 +15,16 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.util.Base64;
 
+/**
+ * Configuración del JWT firmado con HMAC-SHA256 (HS256) y una clave simétrica.
+ * La misma clave firma el token en el login (encoder) y lo verifica en cada petición (decoder).
+ */
 @Configuration
 public class JwtConfig {
     public static final String ISSUER = "sebana-api";
     public static final String CLAIM_ROLES = "roles";
 
+    // Decodifica JWT_SECRET (Base64) y exige al menos 256 bits, lo mínimo seguro para HS256.
     @Bean
     SecretKey jwtSecretKey(AppProperties props) {
         byte[] bytes = Base64.getDecoder().decode(props.jwt().secret());
@@ -34,6 +39,7 @@ public class JwtConfig {
         return new NimbusJwtEncoder(new ImmutableSecret<>(key));
     }
 
+    // Verifica la firma, la fecha de vencimiento y que el emisor sea "sebana-api".
     @Bean
     JwtDecoder jwtDecoder(SecretKey key) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key)

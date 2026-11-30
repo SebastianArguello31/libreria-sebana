@@ -2,9 +2,14 @@ package py.una.sebana.entity;
 
 import jakarta.persistence.*;
 
+/**
+ * Entidad JPA de la tabla {@code roles}. Hay dos filas fijas, insertadas por la migración V1:
+ * ADMIN (bibliotecario) y USUARIO (socio lector). Relación 1:N con {@link Usuario}.
+ */
 @Entity
 @Table(name = "roles")
 public class Rol {
+    // Nombres de los roles como constantes para no repetir texto en el código
     public static final String ADMIN = "ADMIN";
     public static final String USUARIO = "USUARIO";
 

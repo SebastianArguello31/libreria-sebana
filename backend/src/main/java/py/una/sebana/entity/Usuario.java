@@ -3,6 +3,11 @@ package py.una.sebana.entity;
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
 
+/**
+ * Entidad JPA de la tabla {@code usuarios} (migración V1).
+ * Cada usuario tiene un rol (N:1 con {@link Rol}) y puede tener muchos préstamos.
+ * La contraseña se guarda solo como hash BCrypt en {@code passwordHash}.
+ */
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
@@ -23,6 +28,7 @@ public class Usuario {
     @JoinColumn(name = "rol_id", nullable = false)
     private Rol rol;
 
+    // false = cuenta desactivada: no puede iniciar sesión ni pedir préstamos
     @Column(nullable = false)
     private boolean activo = true;
 

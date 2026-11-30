@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/** Edición de un usuario por el administrador. La contraseña y el estado tienen endpoints propios. */
 public record UsuarioActualizarRequest(
         @NotBlank(message = "El email es obligatorio")
         @Email(message = "El email no tiene un formato válido")

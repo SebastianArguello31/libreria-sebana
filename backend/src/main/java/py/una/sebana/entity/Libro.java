@@ -3,6 +3,11 @@ package py.una.sebana.entity;
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
 
+/**
+ * Entidad JPA de la tabla {@code libros} (creada por la migración V2).
+ * Relación 1:N con {@link Prestamo}: un libro puede tener muchos préstamos.
+ * La relación se mapea del lado del préstamo ({@code @ManyToOne}).
+ */
 @Entity
 @Table(name = "libros")
 public class Libro {
@@ -28,16 +33,20 @@ public class Libro {
     @Column(columnDefinition = "TEXT")
     private String descripcion;
 
+    // Ejemplares disponibles: baja 1 al prestar y sube 1 al devolver o anular
     @Column(nullable = false)
     private Integer stock = 0;
 
+    // false = dado de baja: no aparece en el catálogo ni se puede prestar
     @Column(nullable = false)
     private boolean activo = true;
 
+    // Lo completa la base (DEFAULT now()); @Generated hace que Hibernate lo relea al insertar
     @org.hibernate.annotations.Generated
     @Column(name = "creado_en", nullable = false, insertable = false, updatable = false)
     private OffsetDateTime creadoEn;
 
+    // Constructor vacío que JPA necesita para crear la entidad al leerla de la BD
     protected Libro() {
     }
 

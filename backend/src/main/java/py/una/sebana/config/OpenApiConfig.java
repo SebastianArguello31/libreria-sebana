@@ -7,6 +7,12 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Configuración de la documentación OpenAPI (Swagger UI en /swagger-ui.html).
+ * Declara el esquema de seguridad "bearerAuth" para que en Swagger aparezca el botón
+ * "Authorize", donde se pega el JWT obtenido en /api/auth/login. Los endpoints públicos
+ * lo desactivan con {@code @SecurityRequirements} vacío.
+ */
 @Configuration
 @OpenAPIDefinition(
         info = @Info(

@@ -19,6 +19,11 @@ import py.una.sebana.dto.PasswordRestablecerRequest;
 
 import java.util.Locale;
 
+/**
+ * Lógica de negocio de usuarios (alta, edición, estado y contraseña).
+ * Protege al sistema de quedar sin administradores: nadie puede quitarse su propio rol
+ * ni desactivarse, y no se puede quitar el rol o desactivar al último ADMIN activo.
+ */
 @Service
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
@@ -31,6 +36,7 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // Listado paginado con filtros opcionales por texto, rol y estado.
     @Transactional(readOnly = true)
     public Page<UsuarioResponse> listar(String texto, String rol, Boolean activo, Pageable pageable) {
         return usuarioRepository.findAll(UsuarioSpecs.filtrar(texto, rol, activo), pageable)
@@ -42,6 +48,7 @@ public class UsuarioService {
         return UsuarioResponse.from(buscar(id));
     }
 
+    // Crea un usuario con email normalizado (minúsculas) y contraseña hasheada con BCrypt.
     @Transactional
     public UsuarioResponse crear(UsuarioCrearRequest request) {
         String email = normalizarEmail(request.email());
@@ -58,6 +65,8 @@ public class UsuarioService {
         return UsuarioResponse.from(usuarioRepository.save(usuario));
     }
 
+     // Edita email, nombre y rol. {@code emailActual} es el administrador que hace la petición:
+     // no puede cambiar su propio email (su token depende de él) ni su propio rol.
     @Transactional
     public UsuarioResponse actualizar(Integer id, UsuarioActualizarRequest request, String emailActual) {
         Usuario usuario = buscar(id);
@@ -86,6 +95,7 @@ public class UsuarioService {
         return UsuarioResponse.from(usuario);
     }
 
+    // Activa o desactiva una cuenta. Un usuario inactivo no puede iniciar sesión.
     @Transactional
     public UsuarioResponse cambiarEstado(Integer id, boolean activo, String emailActual) {
         Usuario usuario = buscar(id);
@@ -103,6 +113,7 @@ public class UsuarioService {
         return UsuarioResponse.from(usuario);
     }
 
+    // true si este usuario es el único administrador activo que queda.
     private boolean esUltimoAdminActivo(Usuario usuario) {
         return usuario.isActivo()
                 && Rol.ADMIN.equals(usuario.getRol().getNombre())
@@ -119,10 +130,12 @@ public class UsuarioService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe el rol " + nombre));
     }
 
+    // Guarda los emails en minúsculas y sin espacios para que "Ana@X.com" y "ana@x.com" sean el mismo.
     private String normalizarEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
+    // El administrador asigna una contraseña nueva sin conocer la anterior.
     @Transactional
     public void restablecerPassword(Integer id, PasswordRestablecerRequest request) {
         Usuario usuario = buscar(id);

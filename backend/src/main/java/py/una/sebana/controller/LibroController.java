@@ -22,6 +22,11 @@ import py.una.sebana.service.LibroService;
 
 import java.util.List;
 
+/**
+ * CRUD de libros para administradores (/api/admin/libros).
+ * {@code @PreAuthorize("hasRole('ADMIN')")} a nivel de clase protege todos los métodos:
+ * un socio lector recibe 403 y una petición sin token, 401.
+ */
 @RestController
 @RequestMapping("/api/admin/libros")
 @PreAuthorize("hasRole('ADMIN')")
@@ -33,36 +38,44 @@ public class LibroController {
         this.libroService = libroService;
     }
 
+    // GET -> 200 con todos los libros, incluidos los dados de baja.
     @GetMapping
     @Operation(summary = "Listar todos los libros", description = "Incluye los dados de baja.")
     public List<LibroResponse> listar() {
         return libroService.listar();
     }
 
+    // GET /{id} -> 200 con el libro, o 404 si no existe.
     @GetMapping("/{id}")
     @Operation(summary = "Obtener libro")
     public LibroResponse obtener(@PathVariable Integer id) {
         return libroService.obtener(id);
     }
 
+    // POST -> 201 con el libro creado; 400 si los datos no son válidos; 409 si el ISBN ya existe.
     @PostMapping
     @Operation(summary = "Crear libro", description = "Devuelve 201. El ISBN, si se envía, no puede repetirse (409).")
     public ResponseEntity<LibroResponse> crear(@Valid @RequestBody LibroRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(libroService.crear(request));
     }
 
+    // PUT /{id} -> 200 con el libro actualizado.
     @PutMapping("/{id}")
     @Operation(summary = "Editar libro")
     public LibroResponse actualizar(@PathVariable Integer id, @Valid @RequestBody LibroRequest request) {
         return libroService.actualizar(id, request);
     }
 
+    // PATCH /{id}/estado -> 200: activa o desactiva el libro (se usa para reactivarlo).
     @PatchMapping("/{id}/estado")
     @Operation(summary = "Activar o desactivar libro")
     public LibroResponse cambiarEstado(@PathVariable Integer id, @Valid @RequestBody LibroEstadoRequest request) {
         return libroService.cambiarEstado(id, request.activo());
     }
 
+    // DELETE /{id} -> 204 sin cuerpo.
+    // Es una baja lógica: la fila no se borra porque los préstamos la referencian
+    // (clave foránea con ON DELETE RESTRICT) y se perdería el historial.
     @DeleteMapping("/{id}")
     @Operation(summary = "Dar de baja libro",
             description = "Baja lógica (activo = false) para conservar el historial de préstamos. Devuelve 204.")

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/** Alta de un usuario por el administrador, que puede elegir el rol (ADMIN o USUARIO). */
 public record UsuarioCrearRequest(
         @NotBlank(message = "El email es obligatorio")
         @Email(message = "El email no tiene un formato válido")

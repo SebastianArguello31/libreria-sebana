@@ -3,6 +3,7 @@ package py.una.sebana.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/** Cambio de contraseña propia: exige la actual para confirmar que es el dueño de la cuenta. */
 public record PasswordCambiarRequest(
         @NotBlank(message = "La contraseña actual es obligatoria")
         @Size(max = 72, message = "La contraseña actual no puede superar 72 caracteres")

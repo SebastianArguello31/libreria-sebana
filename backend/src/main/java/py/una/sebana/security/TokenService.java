@@ -13,6 +13,11 @@ import py.una.sebana.config.AppProperties;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Genera el JWT que se entrega al iniciar sesión.
+ * Claims del token: iss (emisor), iat (emisión), exp (vencimiento, 2 horas),
+ * sub (email del usuario) y roles (por ejemplo ["ADMIN"]).
+ */
 @Service
 public class TokenService {
     public record TokenGenerado(String token, Instant expiraEn) { }
@@ -25,6 +30,7 @@ public class TokenService {
         this.props = props;
     }
 
+    // Crea y firma el token para un usuario ya autenticado.
     public TokenGenerado generar(Authentication auth) {
         Instant ahora = Instant.now();
         Instant expira = ahora.plus(props.jwt().expiration());

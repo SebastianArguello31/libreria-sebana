@@ -1,0 +1,85 @@
+.fondo {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(27 27 27 / 55%);
+  animation: aparecer 0.15s ease-out;
+}
+
+.dialogo {
+  width: min(100%, 440px);
+  padding: 1.5rem;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: #fff;
+  box-shadow: 0 18px 55px rgb(27 27 27 / 25%);
+
+  h2 {
+    margin: 0.8rem 0 0;
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-weight: normal;
+  }
+
+  p {
+    margin: 0.65rem 0 0;
+    line-height: 1.55;
+    color: var(--tinta-suave);
+  }
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--verde-suave);
+  color: var(--verde);
+  font-size: 1.2rem;
+  font-weight: 700;
+
+  &.peligro {
+    background: var(--error-suave);
+    color: var(--error);
+  }
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+button.peligro-solido {
+  border-color: var(--error);
+  background: var(--error);
+
+  &:hover:not(:disabled) {
+    background: #7f2424;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .acciones {
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+}

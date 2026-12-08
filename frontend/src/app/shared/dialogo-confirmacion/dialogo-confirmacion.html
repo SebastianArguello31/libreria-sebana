@@ -1,0 +1,47 @@
+@if (dialogos.visible(); as dialogo) {
+  <div class="fondo" (click)="dialogos.responder(false)">
+    <section
+      class="dialogo"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="'titulo-dialogo-' + dialogo.id"
+      [attr.aria-describedby]="'mensaje-dialogo-' + dialogo.id"
+      (click)="$event.stopPropagation()"
+    >
+      <div
+        class="icono"
+        [class.peligro]="dialogo.variante === 'peligro'"
+        aria-hidden="true"
+      >
+        {{ dialogo.variante === 'peligro' ? '!' : '?' }}
+      </div>
+
+      <h2 [id]="'titulo-dialogo-' + dialogo.id">
+        {{ dialogo.titulo }}
+      </h2>
+
+      <p [id]="'mensaje-dialogo-' + dialogo.id">
+        {{ dialogo.mensaje }}
+      </p>
+
+      <div class="acciones">
+        <button
+          type="button"
+          class="secundario"
+          (click)="dialogos.responder(false)"
+        >
+          {{ dialogo.textoCancelar }}
+        </button>
+
+        <button
+          type="button"
+          [class.peligro-solido]="dialogo.variante === 'peligro'"
+          (click)="dialogos.responder(true)"
+          autofocus
+        >
+          {{ dialogo.textoConfirmar }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

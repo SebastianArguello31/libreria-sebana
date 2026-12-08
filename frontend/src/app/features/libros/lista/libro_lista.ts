@@ -3,7 +3,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
 import { Libro } from '../../../core/models/libro.models';
+import { DialogoService } from '../../../core/services/dialogo.service';
 import { LibroService } from '../../../core/services/libro.service';
+import { NotificacionService } from '../../../core/services/notificacion.service';
 import { mensajeDeError } from '../../../core/utils/errores';
 
 type FiltroEstado = 'todos' | 'activos' | 'inactivos';
@@ -17,20 +19,24 @@ type FiltroEstado = 'todos' | 'activos' | 'inactivos';
 })
 export class LibrosLista {
   private readonly servicio = inject(LibroService);
+  private readonly dialogos = inject(DialogoService);
+  private readonly notificaciones = inject(NotificacionService);
 
   readonly libros = signal<Libro[]>([]);
   readonly busqueda = signal('');
   readonly estado = signal<FiltroEstado>('todos');
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
-  // Mensaje que deja el formulario al volver (history.state)
-  readonly aviso = signal<string | null>(history.state?.mensaje ?? null);
   readonly procesando = signal<number | null>(null);
 
   // Números del resumen
-  readonly activos = computed(() => this.libros().filter((l) => l.activo));
-  readonly sinStock = computed(() => this.activos().filter((l) => l.stock === 0).length);
-  readonly ejemplares = computed(() => this.activos().reduce((total, l) => total + l.stock, 0));
+  readonly activos = computed(() => this.libros().filter((libro) => libro.activo));
+
+  readonly sinStock = computed(() => this.activos().filter((libro) => libro.stock === 0).length);
+
+  readonly ejemplares = computed(() =>
+    this.activos().reduce((total, libro) => total + libro.stock, 0),
+  );
 
   // El filtro se hace en el navegador: la lista completa ya está cargada
   readonly filtrados = computed(() => {
@@ -39,15 +45,26 @@ export class LibrosLista {
 
     return this.libros().filter((libro) => {
       const coincideEstado = estado === 'todos' || (estado === 'activos') === libro.activo;
+
       const coincideTexto = [libro.titulo, libro.autor, libro.isbn ?? ''].some((valor) =>
         valor.toLowerCase().includes(texto),
       );
+
       return coincideEstado && coincideTexto;
     });
   });
 
-  // Carga los libros al abrir la pantalla
   constructor() {
+    // Mensaje enviado por los formularios al crear o editar un libro
+    const mensaje = history.state?.mensaje as string | undefined;
+
+    if (mensaje) {
+      this.notificaciones.exito(mensaje);
+
+      // Evita repetir la notificación al recargar la página
+      history.replaceState({ ...history.state, mensaje: undefined }, '');
+    }
+
     this.cargar();
   }
 
@@ -65,10 +82,18 @@ export class LibrosLista {
       });
   }
 
-  cambiarEstado(libro: Libro): void {
+  async cambiarEstado(libro: Libro): Promise<void> {
     const activar = !libro.activo;
-    // Pide confirmación antes de cambiar el estado
-    if (!confirm(`¿${activar ? 'Activar' : 'Dar de baja'} "${libro.titulo}"?`)) return;
+    const accion = activar ? 'Activar' : 'Dar de baja';
+
+    const confirmado = await this.dialogos.confirmar({
+      titulo: `${accion} libro`,
+      mensaje: `¿Deseas ${accion.toLowerCase()} "${libro.titulo}"?`,
+      textoConfirmar: accion,
+      variante: activar ? 'normal' : 'peligro',
+    });
+
+    if (!confirmado) return;
 
     const peticion: Observable<unknown> = activar
       ? this.servicio.cambiarEstado(libro.id, true)
@@ -76,11 +101,13 @@ export class LibrosLista {
 
     this.procesando.set(libro.id);
     this.error.set(null);
-    this.aviso.set(null);
 
     peticion.pipe(finalize(() => this.procesando.set(null))).subscribe({
       next: () => {
-        this.aviso.set(`"${libro.titulo}" ${activar ? 'fue activado' : 'fue dado de baja'}.`);
+        this.notificaciones.exito(
+          `"${libro.titulo}" ${activar ? 'fue activado' : 'fue dado de baja'}.`,
+        );
+
         this.cargar();
       },
       error: (err: HttpErrorResponse) => this.error.set(mensajeDeError(err)),

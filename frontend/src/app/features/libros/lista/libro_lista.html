@@ -1,34 +1,69 @@
 <header class="encabezado">
   <div>
     <h1>Libros</h1>
-    <p class="subtitulo">Altas, ediciones y bajas del catálogo.</p>
+    <p class="subtitulo">
+      Altas, ediciones y bajas del catálogo.
+    </p>
   </div>
-  <a class="boton" routerLink="/admin/libros/nuevo">+ Nuevo libro</a>
+
+  <a
+    class="boton"
+    routerLink="/admin/libros/nuevo"
+  >
+    + Nuevo libro
+  </a>
 </header>
 
 <!-- Números del resumen -->
 <div class="resumen">
-  <div class="dato"><strong>{{ libros().length }}</strong><span>Libros registrados</span></div>
-  <div class="dato"><strong>{{ activos().length }}</strong><span>En el catálogo</span></div>
-  <div class="dato"><strong>{{ ejemplares() }}</strong><span>Ejemplares disponibles</span></div>
-  <div class="dato" [class.alerta-dato]="sinStock() > 0"><strong>{{ sinStock() }}</strong><span>Sin stock</span></div>
+  <div class="dato">
+    <strong>{{ libros().length }}</strong>
+    <span>Libros registrados</span>
+  </div>
+
+  <div class="dato">
+    <strong>{{ activos().length }}</strong>
+    <span>En el catálogo</span>
+  </div>
+
+  <div class="dato">
+    <strong>{{ ejemplares() }}</strong>
+    <span>Ejemplares disponibles</span>
+  </div>
+
+  <div
+    class="dato"
+    [class.alerta-dato]="sinStock() > 0"
+  >
+    <strong>{{ sinStock() }}</strong>
+    <span>Sin stock</span>
+  </div>
 </div>
 
-@if (aviso(); as mensaje) {
-  <p class="alerta exito" role="status">{{ mensaje }}</p>
-}
 @if (error(); as mensaje) {
-  <p class="alerta" role="alert">{{ mensaje }}</p>
+  <p class="alerta" role="alert">
+    {{ mensaje }}
+  </p>
 }
 
 <!-- Buscador, filtro y tabla -->
 <section class="panel">
   <div class="filtros">
     <div class="buscador">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
         <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+        <path
+          d="m20 20-3.5-3.5"
+          stroke-linecap="round"
+        />
       </svg>
+
       <input
         type="search"
         placeholder="Buscar por título, autor o ISBN"
@@ -38,10 +73,34 @@
       />
     </div>
 
-    <div class="segmento" role="group" aria-label="Filtrar por estado">
-      <button type="button" [class.activo]="estado() === 'todos'" (click)="estado.set('todos')">Todos</button>
-      <button type="button" [class.activo]="estado() === 'activos'" (click)="estado.set('activos')">Activos</button>
-      <button type="button" [class.activo]="estado() === 'inactivos'" (click)="estado.set('inactivos')">Dados de baja</button>
+    <div
+      class="segmento"
+      role="group"
+      aria-label="Filtrar por estado"
+    >
+      <button
+        type="button"
+        [class.activo]="estado() === 'todos'"
+        (click)="estado.set('todos')"
+      >
+        Todos
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="estado() === 'activos'"
+        (click)="estado.set('activos')"
+      >
+        Activos
+      </button>
+
+      <button
+        type="button"
+        [class.activo]="estado() === 'inactivos'"
+        (click)="estado.set('inactivos')"
+      >
+        Dados de baja
+      </button>
     </div>
   </div>
 
@@ -54,29 +113,71 @@
         <th>ISBN</th>
         <th>Disponibles</th>
         <th>Estado</th>
-        <th><span class="sr-only">Acciones</span></th>
+        <th>
+          <span class="sr-only">Acciones</span>
+        </th>
       </tr>
       </thead>
+
       <tbody>
         @for (libro of filtrados(); track libro.id) {
           <tr [class.inactivo]="!libro.activo">
             <td>
-              <span class="nombre">{{ libro.titulo }}</span>
+              <span class="nombre">
+                {{ libro.titulo }}
+              </span>
+
               <span class="detalle">
-                {{ libro.autor }}@if (libro.editorial) { · {{ libro.editorial }} }
+                {{ libro.autor }}
+
+                @if (libro.editorial) {
+                  · {{ libro.editorial }}
+                }
               </span>
             </td>
-            <td class="isbn">{{ libro.isbn || '—' }}</td>
+
+            <td class="isbn">
+              {{ libro.isbn || '—' }}
+            </td>
+
             <td>
-              <span class="insignia" [class.disponible]="libro.stock > 0" [class.sin-stock]="libro.stock === 0">
-                {{ libro.stock > 0 ? libro.stock : 'Sin stock' }}
+              <span
+                class="insignia"
+                [class.disponible]="libro.stock > 0"
+                [class.sin-stock]="libro.stock === 0"
+              >
+                {{
+                  libro.stock > 0
+                    ? libro.stock
+                    : 'Sin stock'
+                }}
               </span>
             </td>
+
             <td>
-              <span class="estado" [class.activo]="libro.activo">{{ libro.activo ? 'Activo' : 'Dado de baja' }}</span>
+              <span
+                class="estado"
+                [class.activo]="libro.activo"
+              >
+                {{
+                  libro.activo
+                    ? 'Activo'
+                    : 'Dado de baja'
+                }}
+              </span>
             </td>
+
             <td class="acciones">
-              <a class="accion" [routerLink]="['/admin/libros', libro.id]">Editar</a>
+              <a
+                class="accion"
+                [routerLink]="[
+                  '/admin/libros',
+                  libro.id
+                ]"
+              >
+                Editar
+              </a>
+
               <button
                 type="button"
                 class="accion"
@@ -84,7 +185,11 @@
                 [disabled]="procesando() !== null"
                 (click)="cambiarEstado(libro)"
               >
-                {{ libro.activo ? 'Dar de baja' : 'Activar' }}
+                {{
+                  libro.activo
+                    ? 'Dar de baja'
+                    : 'Activar'
+                }}
               </button>
             </td>
           </tr>
@@ -93,13 +198,29 @@
             <td colspan="5">
               <div class="vacio">
                 @if (cargando()) {
-                  <strong>Cargando libros…</strong>
+                  <strong>
+                    Cargando libros…
+                  </strong>
                 } @else if (libros().length === 0) {
-                  <strong>Todavía no hay libros</strong>
-                  <a class="boton" routerLink="/admin/libros/nuevo">Agregar el primero</a>
+                  <strong>
+                    Todavía no hay libros
+                  </strong>
+
+                  <a
+                    class="boton"
+                    routerLink="/admin/libros/nuevo"
+                  >
+                    Agregar el primero
+                  </a>
                 } @else {
-                  <strong>No se encontraron libros</strong>
-                  <span>Probá con otro texto o cambiá el filtro.</span>
+                  <strong>
+                    No se encontraron libros
+                  </strong>
+
+                  <span>
+                    Probá con otro texto o cambiá
+                    el filtro.
+                  </span>
                 }
               </div>
             </td>
@@ -110,6 +231,12 @@
   </div>
 
   <footer class="pie">
-    Mostrando {{ filtrados().length }} de {{ libros().length }} {{ libros().length === 1 ? 'libro' : 'libros' }}
+    Mostrando {{ filtrados().length }}
+    de {{ libros().length }}
+    {{
+      libros().length === 1
+        ? 'libro'
+        : 'libros'
+    }}
   </footer>
 </section>

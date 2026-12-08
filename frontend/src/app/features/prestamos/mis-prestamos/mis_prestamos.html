@@ -2,12 +2,18 @@
   <header class="encabezado">
     <div>
       <h1>Mis préstamos</h1>
-      <p class="subtitulo">Consultá tus préstamos actuales y anteriores.</p>
+      <p class="subtitulo">
+        Consultá tus préstamos actuales y anteriores.
+      </p>
     </div>
   </header>
 
   <!-- Pestañas: actuales / historial -->
-  <div class="pestanas" role="tablist">
+  <div
+    class="pestanas"
+    role="tablist"
+    aria-label="Préstamos"
+  >
     <button
       type="button"
       class="pestana"
@@ -31,44 +37,80 @@
     </button>
   </div>
 
-  @if (aviso(); as mensaje) {
-    <p class="alerta exito" role="status">{{ mensaje }}</p>
-  }
-
   @if (error(); as mensaje) {
-    <p class="alerta" role="alert">{{ mensaje }}</p>
+    <p class="alerta" role="alert">
+      {{ mensaje }}
+    </p>
   }
 
   <!-- Lista de préstamos -->
   @if (cargando()) {
-    <p class="cargando-texto">Cargando préstamos…</p>
+    <p class="cargando-texto">
+      Cargando préstamos…
+    </p>
   } @else if (prestamosVisibles().length === 0) {
     <div class="panel vacio">
       @if (vista() === 'actuales') {
-        <strong>No tenés préstamos activos.</strong>
-        <span>Cuando solicites un libro del catálogo, aparecerá aquí.</span>
+        <strong>
+          No tenés préstamos activos.
+        </strong>
+
+        <span>
+          Cuando solicites un libro del catálogo,
+          aparecerá aquí.
+        </span>
       } @else {
-        <strong>Todavía no tenés préstamos en el historial.</strong>
+        <strong>
+          Todavía no tenés préstamos en el historial.
+        </strong>
       }
     </div>
   } @else {
     <section class="lista-prestamos">
-      @for (prestamo of prestamosVisibles(); track prestamo.id) {
+      @for (
+        prestamo of prestamosVisibles();
+        track prestamo.id
+        ) {
         @let vencimiento = vencimientoDe(prestamo);
-        <article class="prestamo" [class.vencido]="vencimiento === 'vencido'">
+
+        <article
+          class="prestamo"
+          [class.vencido]="vencimiento === 'vencido'"
+        >
           <div class="prestamo-info">
             <div>
               <h2>{{ prestamo.tituloLibro }}</h2>
+
               @if (prestamo.isbnLibro) {
-                <p class="isbn">ISBN {{ prestamo.isbnLibro }}</p>
+                <p class="isbn">
+                  ISBN {{ prestamo.isbnLibro }}
+                </p>
               }
             </div>
 
             <div class="insignias">
               @if (vencimiento) {
-                <span class="insignia" [class]="vencimiento">{{ etiquetaVencimiento[vencimiento] }}</span>
+                <span
+                  class="insignia"
+                  [class.por-vencer]="
+                    vencimiento === 'por-vencer'
+                  "
+                  [class.vencido]="
+                    vencimiento === 'vencido'
+                  "
+                >
+                  {{
+                    etiquetaVencimiento[vencimiento]
+                  }}
+                </span>
               }
-              <span class="insignia" [class.prestado]="prestamo.estado === 'PRESTADO'">
+
+              <span
+                class="insignia"
+                [class.prestado]="
+                  prestamo.estado === 'PRESTADO'
+                "
+              >
                 {{ etiquetaEstado[prestamo.estado] }}
               </span>
             </div>
@@ -77,33 +119,69 @@
           <dl class="fechas">
             <div>
               <dt>Préstamo</dt>
-              <dd>{{ prestamo.fechaPrestamo | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
+              <dd>
+                {{
+                  prestamo.fechaPrestamo
+                    | date: 'dd/MM/yyyy' : 'UTC'
+                }}
+              </dd>
             </div>
+
             <div>
               <dt>Vencimiento</dt>
-              <dd>{{ prestamo.fechaVencimiento | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
+              <dd>
+                {{
+                  prestamo.fechaVencimiento
+                    | date: 'dd/MM/yyyy' : 'UTC'
+                }}
+              </dd>
             </div>
+
             @if (prestamo.fechaDevolucion) {
               <div>
                 <dt>Devolución</dt>
-                <dd>{{ prestamo.fechaDevolucion | date: 'dd/MM/yyyy' : 'UTC' }}</dd>
+                <dd>
+                  {{
+                    prestamo.fechaDevolucion
+                      | date: 'dd/MM/yyyy' : 'UTC'
+                  }}
+                </dd>
               </div>
             }
+
             <div>
               <dt>Duración</dt>
-              <dd>{{ prestamo.duracionDias }} días</dd>
+              <dd>
+                {{ prestamo.duracionDias }} días
+              </dd>
             </div>
           </dl>
 
           @if (prestamo.estado === 'PRESTADO') {
-            @if (prestamoSeleccionado()?.id === prestamo.id) {
-              <form class="form-renovacion" [formGroup]="form" (ngSubmit)="renovar()">
+            @if (
+              prestamoSeleccionado()?.id ===
+              prestamo.id
+              ) {
+              <form
+                class="form-renovacion"
+                [formGroup]="form"
+                (ngSubmit)="renovar()"
+                novalidate
+              >
                 <div>
-                  <label [for]="'duracion-' + prestamo.id">Nueva duración total (días)</label>
+                  <label
+                    [for]="'duracion-' + prestamo.id"
+                  >
+                    Nueva duración total (días)
+                  </label>
+
                   <p class="ayuda">
-                    Desde la fecha original del préstamo. Entre {{ prestamo.duracionDias + 1 }} y
-                    {{ diasMaximos }} días.
+                    Desde la fecha original del
+                    préstamo. Entre
+                    {{ prestamo.duracionDias + 1 }}
+                    y {{ diasMaximos }} días.
                   </p>
+
                   <input
                     [id]="'duracion-' + prestamo.id"
                     type="number"
@@ -112,21 +190,45 @@
                     formControlName="duracionTotalDias"
                     [class.invalido]="errorDuracion()"
                   />
-                  @if (errorDuracion(); as mensaje) {
-                    <p class="error-campo">{{ mensaje }}</p>
+
+                  @if (
+                    errorDuracion();
+                    as mensaje
+                    ) {
+                    <p class="error-campo">
+                      {{ mensaje }}
+                    </p>
                   }
                 </div>
 
                 <div class="acciones">
-                  <button type="button" class="secundario" (click)="prestamoSeleccionado.set(null)">
+                  <button
+                    type="button"
+                    class="secundario"
+                    (click)="
+                      prestamoSeleccionado.set(null)
+                    "
+                  >
                     Cancelar
                   </button>
-                  <button type="submit" [disabled]="renovandoId() === prestamo.id">
-                    {{ renovandoId() === prestamo.id ? 'Renovando…' : 'Confirmar renovación' }}
+
+                  <button
+                    type="submit"
+                    [disabled]="
+                      renovandoId() === prestamo.id
+                    "
+                  >
+                    {{
+                      renovandoId() === prestamo.id
+                        ? 'Renovando…'
+                        : 'Confirmar renovación'
+                    }}
                   </button>
                 </div>
               </form>
-            } @else if (prestamo.duracionDias < diasMaximos) {
+            } @else if (
+              prestamo.duracionDias < diasMaximos
+              ) {
               <button
                 type="button"
                 class="secundario"

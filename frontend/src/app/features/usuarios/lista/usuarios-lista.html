@@ -1,35 +1,67 @@
 <header class="encabezado">
   <div>
     <h1>Usuarios</h1>
-    <p class="subtitulo">Cuentas de socios lectores y administradores.</p>
+    <p class="subtitulo">
+      Cuentas de socios lectores y administradores.
+    </p>
   </div>
-  <a class="boton" routerLink="/admin/usuarios/nuevo">+ Nuevo usuario</a>
+
+  <a
+    class="boton"
+    routerLink="/admin/usuarios/nuevo"
+  >
+    + Nuevo usuario
+  </a>
 </header>
 
-@if (aviso(); as mensaje) {
-  <p class="alerta exito" role="status">{{ mensaje }}</p>
-}
 @if (error(); as mensaje) {
-  <p class="alerta" role="alert">{{ mensaje }}</p>
+  <p class="alerta" role="alert">
+    {{ mensaje }}
+  </p>
 }
 
 <section class="panel">
-  <!-- Filtros: cada cambio vuelve a consultar al servidor -->
-  <form class="filtros" [formGroup]="filtros">
+  <!-- Cada cambio vuelve a consultar al servidor -->
+  <form
+    class="filtros"
+    [formGroup]="filtros"
+  >
     <div class="buscador">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
         <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+        <path
+          d="m20 20-3.5-3.5"
+          stroke-linecap="round"
+        />
       </svg>
-      <input type="search" formControlName="texto" placeholder="Buscar por nombre o email"
-             aria-label="Buscar usuarios" />
+
+      <input
+        type="search"
+        formControlName="texto"
+        placeholder="Buscar por nombre o email"
+        aria-label="Buscar usuarios"
+      />
     </div>
-    <select formControlName="rol" aria-label="Filtrar por rol">
+
+    <select
+      formControlName="rol"
+      aria-label="Filtrar por rol"
+    >
       <option value="">Todos los roles</option>
       <option value="ADMIN">Administrador</option>
       <option value="USUARIO">Socio lector</option>
     </select>
-    <select formControlName="activo" aria-label="Filtrar por estado">
+
+    <select
+      formControlName="activo"
+      aria-label="Filtrar por estado"
+    >
       <option value="">Todos los estados</option>
       <option value="true">Activos</option>
       <option value="false">Desactivados</option>
@@ -37,7 +69,7 @@
   </form>
 
   <!-- Tabla y paginación -->
-  @if (resultado(); as r) {
+  @if (resultado(); as resultado) {
     <div class="tabla-scroll">
       <table [class.cargando]="cargando()">
         <thead>
@@ -46,50 +78,114 @@
           <th>Rol</th>
           <th>Estado</th>
           <th>Alta</th>
-          <th><span class="sr-only">Acciones</span></th>
+          <th>
+            <span class="sr-only">Acciones</span>
+          </th>
         </tr>
         </thead>
+
         <tbody>
-          @for (u of r.content; track u.id) {
-            <tr [class.inactivo]="!u.activo">
+          @for (
+            usuario of resultado.content;
+            track usuario.id
+            ) {
+            <tr [class.inactivo]="!usuario.activo">
               <td>
                 <div class="persona">
-                  <span class="avatar" [class.admin]="u.rol === 'ADMIN'" aria-hidden="true">
-                    {{ iniciales(u.nombreCompleto) }}
+                  <span
+                    class="avatar"
+                    [class.admin]="usuario.rol === 'ADMIN'"
+                    aria-hidden="true"
+                  >
+                    {{ iniciales(usuario.nombreCompleto) }}
                   </span>
+
                   <div>
                     <span class="nombre">
-                      {{ u.nombreCompleto }}
-                      @if (u.id === idActual()) {
+                      {{ usuario.nombreCompleto }}
+
+                      @if (usuario.id === idActual()) {
                         <span class="vos">Vos</span>
                       }
                     </span>
-                    <span class="email">{{ u.email }}</span>
+
+                    <span class="email">
+                      {{ usuario.email }}
+                    </span>
                   </div>
                 </div>
               </td>
+
               <td>
-                <span class="rol" [class.admin]="u.rol === 'ADMIN'">{{ etiquetaRol[u.rol] }}</span>
+                <span
+                  class="rol"
+                  [class.admin]="usuario.rol === 'ADMIN'"
+                >
+                  {{ etiquetaRol[usuario.rol] }}
+                </span>
               </td>
+
               <td>
-                <span class="estado" [class.activo]="u.activo">{{ u.activo ? 'Activo' : 'Desactivado' }}</span>
+                <span
+                  class="estado"
+                  [class.activo]="usuario.activo"
+                >
+                  {{
+                    usuario.activo
+                      ? 'Activo'
+                      : 'Desactivado'
+                  }}
+                </span>
               </td>
-              <td class="fecha">{{ u.creadoEn | date: 'dd/MM/yyyy' }}</td>
+
+              <td class="fecha">
+                {{
+                  usuario.creadoEn
+                    | date: 'dd/MM/yyyy'
+                }}
+              </td>
+
               <td class="acciones">
-                <a class="accion" [routerLink]="['/admin/usuarios', u.id]">Editar</a>
-                <button type="button" class="accion"
-                        [disabled]="procesando() === u.id"
-                        (click)="abrirPassword(u)">
+                <a
+                  class="accion"
+                  [routerLink]="[
+                    '/admin/usuarios',
+                    usuario.id
+                  ]"
+                >
+                  Editar
+                </a>
+
+                <button
+                  type="button"
+                  class="accion"
+                  [disabled]="procesando() === usuario.id"
+                  (click)="abrirPassword(usuario)"
+                >
                   Contraseña
                 </button>
-                @if (u.id !== idActual()) {
-                  <button type="button" class="accion" [class.peligro]="u.activo"
-                          [disabled]="procesando() === u.id"
-                          (click)="cambiarEstado(u)">
-                    {{ u.activo ? 'Desactivar' : 'Activar' }}
+
+                @if (usuario.id !== idActual()) {
+                  <button
+                    type="button"
+                    class="accion"
+                    [class.peligro]="usuario.activo"
+                    [disabled]="procesando() === usuario.id"
+                    (click)="cambiarEstado(usuario)"
+                  >
+                    {{
+                      usuario.activo
+                        ? 'Desactivar'
+                        : 'Activar'
+                    }}
                   </button>
                 } @else {
-                  <span class="accion reservado" aria-hidden="true">Desactivar</span>
+                  <span
+                    class="accion reservado"
+                    aria-hidden="true"
+                  >
+                    Desactivar
+                  </span>
                 }
               </td>
             </tr>
@@ -97,8 +193,14 @@
             <tr>
               <td colspan="5">
                 <div class="vacio">
-                  <strong>No se encontraron usuarios</strong>
-                  <span>Probá con otro texto de búsqueda o cambiá los filtros.</span>
+                  <strong>
+                    No se encontraron usuarios
+                  </strong>
+
+                  <span>
+                    Probá con otro texto de búsqueda
+                    o cambiá los filtros.
+                  </span>
                 </div>
               </td>
             </tr>
@@ -108,52 +210,129 @@
     </div>
 
     <footer class="pie">
-      <span>{{ r.page.totalElements }} {{ r.page.totalElements === 1 ? 'usuario' : 'usuarios' }}</span>
-      @if (r.page.totalPages > 1) {
-        <nav class="paginacion" aria-label="Paginación">
-          <button type="button" class="secundario"
-                  [disabled]="r.page.number === 0 || cargando()"
-                  (click)="irAPagina(r.page.number - 1)">
+      <span>
+        {{ resultado.page.totalElements }}
+        {{
+          resultado.page.totalElements === 1
+            ? 'usuario'
+            : 'usuarios'
+        }}
+      </span>
+
+      @if (resultado.page.totalPages > 1) {
+        <nav
+          class="paginacion"
+          aria-label="Paginación"
+        >
+          <button
+            type="button"
+            class="secundario"
+            [disabled]="
+              resultado.page.number === 0 ||
+              cargando()
+            "
+            (click)="
+              irAPagina(resultado.page.number - 1)
+            "
+          >
             ← Anterior
           </button>
-          <span>Página {{ r.page.number + 1 }} de {{ r.page.totalPages }}</span>
-          <button type="button" class="secundario"
-                  [disabled]="r.page.number + 1 >= r.page.totalPages || cargando()"
-                  (click)="irAPagina(r.page.number + 1)">
+
+          <span>
+            Página {{ resultado.page.number + 1 }}
+            de {{ resultado.page.totalPages }}
+          </span>
+
+          <button
+            type="button"
+            class="secundario"
+            [disabled]="
+              resultado.page.number + 1 >=
+                resultado.page.totalPages ||
+              cargando()
+            "
+            (click)="
+              irAPagina(resultado.page.number + 1)
+            "
+          >
             Siguiente →
           </button>
         </nav>
       }
     </footer>
   } @else if (cargando()) {
-    <p class="cargando-texto">Cargando usuarios…</p>
+    <p class="cargando-texto">
+      Cargando usuarios…
+    </p>
   }
 </section>
 
 <!-- Diálogo para restablecer la contraseña -->
-<dialog #dialogoPassword class="dialogo" (close)="usuarioPassword.set(null)">
-  @if (usuarioPassword(); as u) {
-    <form [formGroup]="passwordForm" (ngSubmit)="guardarPassword()" novalidate>
+<dialog
+  #dialogoPassword
+  class="dialogo"
+  (close)="usuarioPassword.set(null)"
+>
+  @if (usuarioPassword(); as usuario) {
+    <form
+      [formGroup]="passwordForm"
+      (ngSubmit)="guardarPassword()"
+      novalidate
+    >
       <h2>Restablecer contraseña</h2>
-      <p class="ayuda">Nueva contraseña para {{ u.nombreCompleto }} ({{ u.email }}).</p>
 
-      <label for="nuevaPassword">Nueva contraseña</label>
-      <input id="nuevaPassword" type="password" formControlName="password" autocomplete="new-password"
-             [class.invalido]="errorDePassword()" />
+      <p class="ayuda">
+        Nueva contraseña para
+        {{ usuario.nombreCompleto }}
+        ({{ usuario.email }}).
+      </p>
+
+      <label for="nuevaPassword">
+        Nueva contraseña
+      </label>
+
+      <input
+        id="nuevaPassword"
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        [class.invalido]="errorDePassword()"
+      />
+
       @if (errorDePassword(); as mensaje) {
-        <small class="error-campo">{{ mensaje }}</small>
+        <small class="error-campo">
+          {{ mensaje }}
+        </small>
       } @else {
-        <small class="nota">Entre 8 y 72 caracteres.</small>
+        <small class="nota">
+          Entre 8 y 72 caracteres.
+        </small>
       }
 
       @if (errorPassword(); as mensaje) {
-        <p class="alerta" role="alert">{{ mensaje }}</p>
+        <p class="alerta" role="alert">
+          {{ mensaje }}
+        </p>
       }
 
       <div class="botones">
-        <button type="button" class="secundario" (click)="cerrarPassword()">Cancelar</button>
-        <button type="submit" [disabled]="procesando() === u.id">
-          {{ procesando() === u.id ? 'Guardando…' : 'Guardar' }}
+        <button
+          type="button"
+          class="secundario"
+          (click)="cerrarPassword()"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          [disabled]="procesando() === usuario.id"
+        >
+          {{
+            procesando() === usuario.id
+              ? 'Guardando…'
+              : 'Guardar'
+          }}
         </button>
       </div>
     </form>

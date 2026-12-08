@@ -1,9 +1,15 @@
-import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
-import { DIAS_MAXIMOS, DIAS_MINIMOS, ETIQUETA_ESTADO, Prestamo, } from '../../../core/models/prestamo.models';
+import {
+  DIAS_MAXIMOS,
+  DIAS_MINIMOS,
+  ETIQUETA_ESTADO,
+  Prestamo,
+} from '../../../core/models/prestamo.models';
+import { NotificacionService } from '../../../core/services/notificacion.service';
 import { PrestamoService } from '../../../core/services/prestamo.service';
 import { mensajeDeError } from '../../../core/utils/errores';
 import { ETIQUETA_VENCIMIENTO, vencimientoDe } from '../../../core/utils/prestamos';
@@ -20,7 +26,10 @@ type VistaPrestamos = 'actuales' | 'historial';
 })
 export class MisPrestamos {
   private readonly prestamosApi = inject(PrestamoService);
+
   private readonly fb = inject(FormBuilder);
+
+  private readonly notificaciones = inject(NotificacionService);
 
   readonly etiquetaEstado = ETIQUETA_ESTADO;
   readonly etiquetaVencimiento = ETIQUETA_VENCIMIENTO;
@@ -28,18 +37,20 @@ export class MisPrestamos {
   readonly diasMaximos = DIAS_MAXIMOS;
 
   readonly vista = signal<VistaPrestamos>('actuales');
+
   readonly actuales = signal<Prestamo[]>([]);
   readonly historial = signal<Prestamo[]>([]);
-  // Lista que se muestra según la pestaña elegida
+
   readonly prestamosVisibles = computed(() =>
     this.vista() === 'actuales' ? this.actuales() : this.historial(),
   );
 
   readonly cargando = signal(false);
   readonly renovandoId = signal<number | null>(null);
+
   readonly prestamoSeleccionado = signal<Prestamo | null>(null);
+
   readonly error = signal<string | null>(null);
-  readonly aviso = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
     duracionTotalDias: [DIAS_MINIMOS],
@@ -49,7 +60,7 @@ export class MisPrestamos {
     this.cargar();
   }
 
-  // Pide las dos listas a la vez y espera a que lleguen ambas (forkJoin)
+  // Pide las dos listas simultáneamente
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
@@ -71,22 +82,24 @@ export class MisPrestamos {
   cambiarVista(vista: VistaPrestamos): void {
     this.vista.set(vista);
     this.error.set(null);
-    this.aviso.set(null);
     this.prestamoSeleccionado.set(null);
   }
 
-  // La nueva duración total debe superar la actual y no pasar de 30 días.
+  // La nueva duración debe superar la actual y no pasar de 30 días
   iniciarRenovacion(prestamo: Prestamo): void {
     const control = this.form.controls.duracionTotalDias;
+
     control.setValidators([
       Validators.required,
       Validators.min(prestamo.duracionDias + 1),
       Validators.max(DIAS_MAXIMOS),
     ]);
-    this.form.reset({ duracionTotalDias: prestamo.duracionDias + 1 });
+
+    this.form.reset({
+      duracionTotalDias: prestamo.duracionDias + 1,
+    });
 
     this.error.set(null);
-    this.aviso.set(null);
     this.prestamoSeleccionado.set(prestamo);
   }
 
@@ -97,6 +110,7 @@ export class MisPrestamos {
   // PUT /api/prestamos/{id}/renovar
   renovar(): void {
     const prestamo = this.prestamoSeleccionado();
+
     if (!prestamo) return;
 
     if (this.form.invalid) {
@@ -112,7 +126,8 @@ export class MisPrestamos {
       .pipe(finalize(() => this.renovandoId.set(null)))
       .subscribe({
         next: () => {
-          this.aviso.set('Préstamo renovado.');
+          this.notificaciones.exito('Préstamo renovado.');
+
           this.prestamoSeleccionado.set(null);
           this.cargar();
         },

@@ -5,36 +5,59 @@
 </nav>
 
 @if (cargando() && !libro()) {
-  <p class="cargando-texto">Cargando libro…</p>
-} @else if (libro(); as l) {
+  <p class="cargando-texto">
+    Cargando libro…
+  </p>
+} @else if (libro(); as libroActual) {
   <article class="detalle">
-
     <div class="contenido">
       <header>
-        <h1>{{ l.titulo }}</h1>
-        <p class="autor">{{ l.autor }}</p>
+        <h1>{{ libroActual.titulo }}</h1>
+        <p class="autor">
+          {{ libroActual.autor }}
+        </p>
       </header>
 
       <!-- Datos del libro -->
       <dl class="ficha">
         <div>
           <dt>Editorial</dt>
-          <dd>{{ l.editorial || '—' }}</dd>
+          <dd>{{ libroActual.editorial || '—' }}</dd>
         </div>
+
         <div>
           <dt>Año</dt>
-          <dd>{{ l.anioPublicacion ?? '—' }}</dd>
+          <dd>
+            {{
+              libroActual.anioPublicacion ?? '—'
+            }}
+          </dd>
         </div>
+
         <div>
           <dt>ISBN</dt>
-          <dd>{{ l.isbn || '—' }}</dd>
+          <dd>{{ libroActual.isbn || '—' }}</dd>
         </div>
+
         <div>
           <dt>Disponibilidad</dt>
           <dd>
-            <span class="insignia" [class.disponible]="l.stock > 0" [class.sin-stock]="l.stock <= 0">
-              @if (l.stock > 0) {
-                {{ l.stock }} {{ l.stock === 1 ? 'disponible' : 'disponibles' }}
+            <span
+              class="insignia"
+              [class.disponible]="
+                libroActual.stock > 0
+              "
+              [class.sin-stock]="
+                libroActual.stock <= 0
+              "
+            >
+              @if (libroActual.stock > 0) {
+                {{ libroActual.stock }}
+                {{
+                  libroActual.stock === 1
+                    ? 'disponible'
+                    : 'disponibles'
+                }}
               } @else {
                 Sin ejemplares disponibles
               }
@@ -43,36 +66,63 @@
         </div>
       </dl>
 
-      @if (l.descripcion) {
-        <p class="descripcion">{{ l.descripcion }}</p>
-      }
-
-      @if (aviso(); as mensaje) {
-        <p class="alerta exito" role="status">
-          {{ mensaje }} <a routerLink="/mis-prestamos">Ver mis préstamos</a>
+      @if (libroActual.descripcion) {
+        <p class="descripcion">
+          {{ libroActual.descripcion }}
         </p>
       }
+
       @if (error(); as mensaje) {
-        <p class="alerta" role="alert">{{ mensaje }}</p>
+        <p class="alerta" role="alert">
+          {{ mensaje }}
+        </p>
       }
 
-      <!-- Solicitud: cambia según si hay sesión y el rol del usuario -->
+      <!-- Cambia según la sesión y el rol -->
       <section class="solicitud">
         @if (!estaAutenticado()) {
-          <p class="ayuda">Para pedir este libro necesitás una cuenta de socio lector.</p>
+          <p class="ayuda">
+            Para pedir este libro necesitás una
+            cuenta de socio lector.
+          </p>
+
           <div class="botones">
-            <a class="boton" routerLink="/login" [queryParams]="{ returnUrl: urlActual() }">Iniciar sesión</a>
-            <a class="boton secundario" routerLink="/registro">Crear cuenta</a>
+            <a
+              class="boton"
+              routerLink="/login"
+              [queryParams]="{
+                returnUrl: urlActual()
+              }"
+            >
+              Iniciar sesión
+            </a>
+
+            <a
+              class="boton secundario"
+              routerLink="/registro"
+            >
+              Crear cuenta
+            </a>
           </div>
         } @else if (!esLector()) {
           <p class="ayuda">
-            Los préstamos presenciales se registran desde
-            <a routerLink="/admin/prestamos">Gestión de préstamos</a>.
+            Los préstamos presenciales se registran
+            desde
+            <a routerLink="/admin/prestamos">
+              Gestión de préstamos
+            </a>.
           </p>
-        } @else if (l.stock > 0) {
-          <form [formGroup]="form" (ngSubmit)="solicitar()" novalidate>
+        } @else if (libroActual.stock > 0) {
+          <form
+            [formGroup]="form"
+            (ngSubmit)="solicitar()"
+            novalidate
+          >
             <div class="campo">
-              <label for="duracionDias">Duración del préstamo (días)</label>
+              <label for="duracionDias">
+                Duración del préstamo (días)
+              </label>
+
               <input
                 id="duracionDias"
                 type="number"
@@ -81,23 +131,51 @@
                 formControlName="duracionDias"
                 [class.invalido]="errorDuracion()"
               />
-              @if (errorDuracion(); as mensaje) {
-                <small class="error-campo">{{ mensaje }}</small>
+
+              @if (
+                errorDuracion();
+                as mensaje
+                ) {
+                <small class="error-campo">
+                  {{ mensaje }}
+                </small>
               } @else {
-                <small class="nota">De {{ diasMinimos }} a {{ diasMaximos }} días.</small>
+                <small class="nota">
+                  De {{ diasMinimos }} a
+                  {{ diasMaximos }} días.
+                </small>
               }
             </div>
-            <button type="submit" [disabled]="solicitando()">
-              {{ solicitando() ? 'Procesando…' : 'Solicitar préstamo' }}
+
+            <button
+              type="submit"
+              [disabled]="solicitando()"
+            >
+              {{
+                solicitando()
+                  ? 'Procesando…'
+                  : 'Solicitar préstamo'
+              }}
             </button>
           </form>
         } @else {
-          <p class="ayuda">Ahora no hay ejemplares para prestar. Volvé a consultar más adelante.</p>
+          <p class="ayuda">
+            Ahora no hay ejemplares para prestar.
+            Volvé a consultar más adelante.
+          </p>
         }
       </section>
     </div>
   </article>
 } @else if (error(); as mensaje) {
-  <p class="alerta" role="alert">{{ mensaje }}</p>
-  <a class="boton secundario" routerLink="/">Volver al catálogo</a>
+  <p class="alerta" role="alert">
+    {{ mensaje }}
+  </p>
+
+  <a
+    class="boton secundario"
+    routerLink="/"
+  >
+    Volver al catálogo
+  </a>
 }

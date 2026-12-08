@@ -1,0 +1,35 @@
+<div class="contenedor" aria-live="polite" aria-atomic="false">
+  @for (
+    notificacion of servicio.notificaciones();
+    track notificacion.id
+    ) {
+    <div
+      class="notificacion"
+      [class.exito]="notificacion.tipo === 'exito'"
+      [class.error]="notificacion.tipo === 'error'"
+      [class.info]="notificacion.tipo === 'info'"
+      [attr.role]="notificacion.tipo === 'error' ? 'alert' : 'status'"
+    >
+      <span class="icono" aria-hidden="true">
+        {{
+          notificacion.tipo === 'exito'
+            ? '✓'
+            : notificacion.tipo === 'error'
+              ? '!'
+              : 'i'
+        }}
+      </span>
+
+      <p>{{ notificacion.mensaje }}</p>
+
+      <button
+        type="button"
+        class="cerrar"
+        aria-label="Cerrar notificación"
+        (click)="servicio.cerrar(notificacion.id)"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>
